@@ -7,6 +7,7 @@ insert into public.observatory_project_versions(id,project_key,version_label,tit
 insert into public.observatory_work_items(id,type,title,idempotency_key,created_by,assigned_agent_id,plan_revision,stage_id,work_package_id,project_key,project_ref,project_version_id) values
 ('11111111-1111-4111-8111-111111111111','feature','A','planning-a','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','plato',1,'stage-test','package-test','shared/demo','shared/demo','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'),
 ('22222222-2222-4222-8222-222222222222','feature','B','planning-b','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','plato',1,'stage-test','package-test','shared/demo','shared/demo','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
+update public.observatory_work_items set project_key=null,plan_revision=null,stage_id=null,work_package_id=null where id='22222222-2222-4222-8222-222222222222';
 select set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',true);
 select set_config('request.jwt.claim.role','authenticated',true);
 set local role authenticated;

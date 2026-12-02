@@ -50,7 +50,7 @@ begin
  for task in select * from jsonb_array_elements(p_plan->'tasks') loop
   if jsonb_typeof(task) is distinct from 'object' or exists(select 1 from jsonb_object_keys(task) k where k not in ('itemId','reviewerAgentId','dependsOn')) or jsonb_typeof(task->'itemId') is distinct from 'string' or jsonb_typeof(task->'reviewerAgentId') is distinct from 'string' then raise exception 'INVALID_TASK'; end if;
   select * into row_item from public.observatory_work_items where id=(task->>'itemId')::uuid for update;
-  if not found or row_item.project_key is distinct from project then raise exception 'TASK_PROJECT_MISMATCH'; end if;
+  if not found or (select v.project_key from public.observatory_project_versions v where v.id=row_item.project_version_id) is distinct from project then raise exception 'TASK_PROJECT_MISMATCH'; end if;
   if coalesce(task->>'reviewerAgentId','') !~ '^[a-z][a-z0-9-]*$' or row_item.assigned_agent_id=task->>'reviewerAgentId' then raise exception 'INVALID_REVIEWER'; end if;
   if row_item.milestone_ref is not null and row_item.milestone_ref<>milestone then raise exception 'MILESTONE_BINDING_CONFLICT'; end if;
   if row_item.state in ('in_progress','review') then raise exception 'TASK_ACTIVE'; end if;

@@ -7,12 +7,12 @@ export const MilestonePlanSchema = z.strictObject({
  tasks:z.array(z.strictObject({itemId:z.uuid(),reviewerAgentId:agent,dependsOn:z.array(z.uuid()).max(200)})).min(1).max(200),
 });
 export type MilestonePlan = z.infer<typeof MilestonePlanSchema>;
-export type PlanningItem = {id:string;project_key:string|null;assigned_agent_id:string;state:string};
+export type PlanningItem = {id:string;project_key:string|null;project_ref?:string|null;assigned_agent_id:string;state:string};
 export function validateMilestonePlan(plan:MilestonePlan, items:PlanningItem[]):string[] {
  const errors:string[]=[]; const rows=new Map(items.map(i=>[i.id,i])); const tasks=new Map(plan.tasks.map(t=>[t.itemId,t]));
  if(tasks.size!==plan.tasks.length) errors.push('任务重复');
  for(const task of plan.tasks){const item=rows.get(task.itemId);
-  if(!item || item.project_key!==plan.projectKey) errors.push('任务不存在或不属于本项目');
+  if(!item || (item.project_key??item.project_ref)!==plan.projectKey) errors.push('任务不存在或不属于本项目');
   if(item?.assigned_agent_id===task.reviewerAgentId) errors.push('执行人与复核人必须不同');
   if(new Set(task.dependsOn).size!==task.dependsOn.length) errors.push('前置任务重复');
   if(task.dependsOn.some(id=>id===task.itemId || !tasks.has(id))) errors.push('前置任务必须是本 milestone 的其他任务');

@@ -13,18 +13,18 @@ User approval: Asgard Topic1 #3046 confirms joint design v0.3 and proceeding to 
 ## Verified
 
 - Existing targeted baseline: 28 tests passed.
-- Latest focused logic, UI and server action tests: 13 passed.
-- Full `npm run release:verify` exited 0: tests, lint, TypeScript and diff-check passed. Full run used default host Node26; focused final tests and separate TypeScript/lint used CI-compatible Node24. Full log retained. No total test count claimed because runner output did not retain a reliable total.
+- Latest focused logic, UI and server action tests: 14 passed.
+- Full `npm run release:verify` exited 0: tests, lint, TypeScript and diff-check passed. Full run used default host Node26; focused final tests and separate TypeScript/lint used CI-compatible Node24. Initial full log retained. Final Node24 run: 172 files / 1211 tests passed, lint and typecheck passed; final diff step found one trailing whitespace. That whitespace-only issue was fixed and diff check rerun separately; the final full script exit remains 1 in retained evidence, not falsely rewritten as 0. Latest 14 focused tests passed.
 - Real disposable PostgreSQL rollback probe passed: save/read, stale/null versions, cycle, self-review, null predecessor, audit, admin/RLS denial, and removing an actively-claimed old member. Database probe log retained.
 - Independent review findings fixed and rechecked. Review did not operate production.
 
-Database evidence is **not a full Supabase reset**: disposable Supabase Postgres image with authentic core auth schemas, core application migration and relevant Observatory migrations. Avatar/storage bootstrap omitted (storage.buckets unavailable); historical 20-row assignment correction excluded (no historical fixtures); unrelated explicit application grants not completed (prompts table missing). No production rehearsal or migration-history verification completed.
+Database evidence is **not a full Supabase reset**: disposable Supabase Postgres image with authentic core auth schemas, core application migration and relevant Observatory migrations. Avatar/storage bootstrap omitted (storage.buckets unavailable); historical 20-row assignment correction excluded (no historical fixtures); unrelated explicit application grants not completed (prompts table missing). Production target identity and fresh migration history checked; version 20261202000100 is unused. Bounded check/apply/status launcher added. Real production rollback-only migration, history insert, catalog/grant/RLS-policy verification and audited RPC probe passed; protected table counts/max timestamps unchanged. This is coarse timestamp/count evidence, not a per-row identity proof. Production migration remains unapplied.
 
 ## Remaining before production release
 
 This is a local candidate, NOT a released upgrade. Still required by work-tracker-release skill:
 
-1. Deployment-bound check/apply/status entry, fresh production migration history/target verification, and rollback-only production rehearsal plus catalog/grant/concurrency checks.
+1. Host-owned PR preparation and CI; bounded deployment entry, target/history check and rollback-only production rehearsal are implemented.
 2. Actual desktop/mobile browser acceptance against candidate with the migrated test backend; UI component tests are not browser delivery evidence.
 3. Host-owned PR preparation, CI/Preview, explicit production migration authorization and merge authorization; exact-SHA production smoke.
 4. Contrappunto integration afterwards must read these plans and enforce dependencies and reviewer identity through supported API. Current existing execution transitions do NOT enforce new plan metadata; there is no new dispatch in this increment.
@@ -33,6 +33,6 @@ Do not connect the old engine to these metadata tables or label this candidate p
 
 ## Resume
 
-Worktree `.worktrees/concerto-milestone-planning`, branch `feat/concerto-milestone-planning`, base origin/main f293099. Start with the bounded deployment verifier and full test-backend acceptance above. Existing original project checkout preserved.
+Worktree `.worktrees/concerto-milestone-planning`, branch `feat/concerto-milestone-planning`, base origin/main f293099. Continue with host-owned PR preparation and CI. Production apply retains explicit authorization. Existing original project checkout preserved.
 
-Disposable container `concerto-planning-3046` created specifically for this task, no published network ports; stopped at handoff. Dependency node_modules symlink is local-only and untracked. Full verification command has exited; no preview server was started. OrbStack was started for this test and is left running as host container infrastructure; no unrelated containers were started or stopped.
+Disposable container `concerto-planning-3046` created specifically for this task, no published network ports; stopped at handoff. Dependency node_modules symlink is task-local, removed before release preparation. Full verification command has exited; no preview server was started. OrbStack was started for this test and is left running as host container infrastructure; no unrelated containers were started or stopped.

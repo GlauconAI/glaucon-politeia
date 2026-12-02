@@ -16,3 +16,11 @@ it('reads progress directly from task states',()=>{
  render(<MilestonePlanner items={[{...items[0],state:'done'}]} plans={[{plan,version:1}]} agents={['plato','socrates']}/>);
  expect(screen.getByText(/已完成 1\/1/)).toBeInTheDocument();expect(screen.getByRole('link',{name:'剧情实现'})).toHaveAttribute('href',`/work-tracker/items/${id}`);
 });
+it('new planning explicitly resets an existing new draft',()=>{
+ render(<MilestonePlanner items={items} plans={[]} agents={['plato','socrates']}/>);
+ fireEvent.change(screen.getByLabelText('名称'),{target:{value:'旧草稿'}});
+ fireEvent.click(screen.getByRole('checkbox'));
+ fireEvent.click(screen.getByRole('button',{name:'新规划'}));
+ expect(screen.getByLabelText('名称')).toHaveValue('');
+ expect(screen.getByRole('checkbox')).not.toBeChecked();
+});

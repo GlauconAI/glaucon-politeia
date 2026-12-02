@@ -18,6 +18,8 @@ async function loadPlanning(){
   const [items,result,overview]=await Promise.all([createObservatoryRepository(client as unknown as ObservatoryRepositoryClient).listWorkItems(),client.from('concerto_milestone_plans').select('plan,version'),loadObservatoryOverviewState()]);
   if(result.error||overview.status!=='ready')throw new Error('unavailable');
   const plans=(result.data??[]).map(row=>({plan:MilestonePlanSchema.parse(row.plan),version:Number(row.version)}));
-  return {items,plans,agents:overview.snapshot.agents.map(a=>a.id)};
+  const versions=await createObservatoryRepository(client as unknown as ObservatoryRepositoryClient).listProjectVersions();
+  const normalized=items.map(item=>({...item,project_key:item.project_key??versions.find(v=>v.id===item.project_version_id)?.project_key??item.project_ref}));
+  return {items:normalized,plans,agents:overview.snapshot.agents.map(a=>a.id)};
  }catch{return null;}
 }

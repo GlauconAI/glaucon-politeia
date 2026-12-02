@@ -2,7 +2,7 @@ import {it,expect,vi,beforeEach} from 'vitest';
 const mocks=vi.hoisted(()=>({admin:vi.fn(),rpc:vi.fn(),items:vi.fn(),overview:vi.fn()}));
 vi.mock('@/lib/observatory/admin-auth',()=>({getCurrentObservatoryAdmin:mocks.admin}));
 vi.mock('@/lib/supabase/server',()=>({createSupabaseServerClient:async()=>({rpc:mocks.rpc})}));
-vi.mock('@/lib/observatory/repository',()=>({createObservatoryRepository:()=>({listWorkItems:mocks.items})}));
+vi.mock('@/lib/observatory/repository',()=>({createObservatoryRepository:()=>({listProjectVersions:async()=>[],listWorkItems:mocks.items})}));
 vi.mock('@/lib/observatory/dashboard-state',()=>({loadObservatoryOverviewState:mocks.overview}));
 vi.mock('next/cache',()=>({revalidatePath:vi.fn()}));
 import {saveMilestonePlan} from '../app/work-tracker/planning/actions';
