@@ -37,10 +37,10 @@ export function MilestoneDependencyGraph({plan,items,itemHref}:{plan:MilestonePl
  <label className="milestone-cross-toggle"><input type="checkbox" checked={showCross} onChange={e=>setShowCross(e.target.checked)}/> 显示跨线直接依赖（虚线）</label>
  <div className="milestone-canvas" role="region" aria-label="可缩放任务依赖图">
   <ReactFlow key={laneId} nodes={[...laneNodes,...nodes]} edges={edges} nodeTypes={nodeTypes} defaultViewport={{x:24,y:16,zoom:1}} minZoom={0.03} maxZoom={1.6} zoomOnScroll={false} zoomOnPinch={false} zoomOnDoubleClick={false} nodesDraggable={false} nodesConnectable={false} edgesReconnectable={false} deleteKeyCode={null} onNodeClick={(_,node)=>setSelectedId(node.id)} onPaneClick={()=>setSelectedId(null)}>
-   <Background color="#2b3b52" gap={20}/><Controls showInteractive={false} aria-label="缩放与查看全图"/>
+   <Background color="#2b3b52" gap={20}/><Controls position="top-right" showInteractive={false} aria-label="缩放与查看全图"/>
   </ReactFlow>
  </div>
- <p className="milestone-flow-hint">初始按原始字号打开；拖动画布查看后续或切换工作线。左下角按钮可放大、缩小或查看全图；全图会缩小文字。点击任务查看完整前置，图不自动派工。</p>
+ <p className="milestone-flow-hint">初始按原始字号打开；拖动画布查看后续或切换工作线。右上角按钮可放大、缩小或查看全图；全图会缩小文字。点击任务查看完整前置，图不自动派工。</p>
  {selected&&task?<aside className="milestone-task-detail" aria-label="任务详情"><button type="button" onClick={()=>setSelectedId(null)}>关闭详情</button><h3>{selected.title}</h3><p>状态：{taskStates[selected.state]?.label??selected.state} · 执行：{selected.assigned_agent_id} · 复核：{task.reviewerAgentId==='unassigned'?'未登记':task.reviewerAgentId}</p><p>直接前置：{graph.edges.filter(e=>e.to===selectedId).map(e=>`${graph.lanes.find(l=>l.id===laneFor.get(e.from))?.label}：${rows.get(e.from)?.title??e.from}`).join('；')||'无'}</p><details><summary>查看全部原始前置（{task.dependsOn.length}项，含传递重复）</summary><p>{task.dependsOn.map(id=>rows.get(id)?.title??id).join('；')||'无'}</p></details><a href={itemHref?.(selected.id)??`/work-tracker/items/${selected.id}`}>打开 Work Item</a></aside>:null}
  </section>;
 }
