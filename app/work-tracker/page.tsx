@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {MilestonePlanSchema} from "@/lib/observatory/concerto-planning";
 import { randomUUID } from "node:crypto";
 
 import { redirect } from "next/navigation";
@@ -123,6 +124,18 @@ export default async function WorkTrackerPage({
     (version) => version.id === requestedVersion && version.project_key === initialProjectKey,
   ) ? requestedVersion! : "all";
   const initialView = searchValue(params, "view") === "completed" ? "completed" : "active";
+  const requestedMilestone=searchValue(params,"milestone");
+  let displayState=state;
+  if(requestedMilestone && initialProjectKey!=="all"){
+    try{
+      const client=await createSupabaseServerClient();
+      const result=await client.from("concerto_milestone_plans").select("plan").eq("project_key",initialProjectKey).eq("milestone_ref",requestedMilestone).maybeSingle();
+      if(result.error)throw new Error("Planning unavailable");
+      const plan=result.data ? MilestonePlanSchema.parse(result.data.plan) : null;
+      const memberIds=plan?new Set(plan.tasks.map(t=>t.itemId)):null;
+      displayState={...state,items:state.items.filter(item=>memberIds?memberIds.has(item.id):item.milestone_ref===requestedMilestone)};
+    }catch{return <p role="alert">Milestone 任务暂不可用，请稍后重试。</p>;}
+  }
 
   return (
     <section className="observatory-page work-tracker-page">
@@ -151,13 +164,14 @@ export default async function WorkTrackerPage({
 
       <div className="observatory-layout work-tracker-layout">
         <WorkTrackerBoard
-          state={state}
+          state={displayState}
           projects={projects}
           initialProjectKey={initialProjectKey}
           initialProjectVersionId={initialProjectVersionId}
           initialView={initialView}
           versions={versions}
           urlProjectKey={requestedProject}
+          navigationBase={requestedMilestone?`/work-tracker?milestone=${encodeURIComponent(requestedMilestone)}`:"/work-tracker"}
         />
       </div>
     </section>

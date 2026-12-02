@@ -43,10 +43,16 @@ First PR35 CI passed full application verification and production build, then fa
 
 Patched Next16.4.5 production Turbopack build exited0; build log retained. New isolated node_modules directory is git-ignored, not a shared symlink.
 
-## Interactive graph local preview (#3065)
+## Read-only planning and actual project preview (#3068)
 
-The milestone UI now derives its read-only graph from the same plan and Work Items using React Flow13.0.3 with Dagre3.1.4. It supports one-milestone navigation, zoom/pan/fit-view, task inspection, and live draft layout. Connections and node positions cannot be edited on the canvas. No new business state or scheduler is introduced.
+This section supersedes earlier UI/editing and demo descriptions. The human milestone page is read-only: no planning creation/edit form or duplicate task list. Project-owner Agents maintain plans via the authenticated GET/POST interface documented in `agent-interface.md`. The existing admin RPC/server action remains for compatibility, not a new human editing surface.
 
-An explicitly enabled development-only `/work-tracker/preview` route mounts the actual shared planner with isolated fixtures and an in-memory save adapter. Production mode rejects this route; normal `/work-tracker/planning` authentication and its save RPC remain unchanged. Local preview disables prompt capture and launches with empty Supabase variables, so editing fixture forms does not generate production writes. Reload restores the fixture set. This preview is not migrated-database or production acceptance.
+The shared React Flow/Dagre view derives nodes and edges from plan membership and existing Work Items. Mouse wheel, pinch and double-click zoom are disabled; explicit zoom/fit controls and canvas panning remain. Links open the existing WorkTrackerBoard and WorkItemDetail components; the production board supports milestone membership filtering.
 
-Browser verification: zoom/pan/fit-view, task inspection, M1/M2 switching, save(version1→2), 390px page without overflow; real planning still returns307 without authentication. Gateway-owned background process serves `http://localhost:4265/work-tracker/preview`. Lifecycle and stop/restart instructions are in the parent workspace `projects/concerto-planning-preview-20261202/local-service.md`. No push, merge, production migration or Loop switch was performed.
+The development-only preview loads a project-scoped local snapshot outside the repository. It displays actual M0 (8), M2 (7), M4 (56) tasks and explicitly simulated M5 (8). Historical stage completion labels and actual Tracker states are separately identified; discrepancies are not overwritten. M4 has no assigned numeric product version. Unknown reviewers are shown as unregistered, not invented. All plans are read-only projections and have not been migrated into live planning tables.
+
+Candidate Agent API uses existing credential authentication and Registry project-owner checks, shared SQL validators, CAS, audit and service-only RPCs. Additional migration20261202000200 is unapplied. An isolated transaction verified admin compatibility, Agent read/save, stale revision rejection, actor audit and privilege denial, then rolled back. No live project Work Item, owner, state, dependency, Gate or schedule was changed.
+
+Current Node24 release:verify exited0: 176 test files / 1221 tests, lint, TypeScript and diff check passed. A subsequent focused real-filesystem preview-loader run passed3 tests (legacy project_ref, production denial, foreign/missing membership). Browser verification covered four stage tabs, actual list/detail linkage, disabled wheel zoom with working explicit buttons, and 390px page without horizontal overflow or planning forms. This is local UI/isolated API evidence, not production activation.
+
+Gateway-owned background service retains http://localhost:4265/work-tracker/preview, with empty Supabase environment. Lifecycle is recorded outside the repository at projects/concerto-planning-preview-20261202/local-service.md. Production migration, push, merge and Loop execution remain unchanged.

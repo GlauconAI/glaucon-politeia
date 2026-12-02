@@ -65,6 +65,9 @@ type WorkTrackerBoardProps = {
   initialView?: WorkTrackerView;
   versions?: ObservatoryProjectVersionRow[];
   urlProjectKey?: string;
+  readOnly?: boolean;
+  itemHrefBase?: string;
+  navigationBase?: string;
 };
 
 const stateLabels: Record<ObservatoryWorkItemState, string> = {
@@ -112,6 +115,7 @@ export function WorkTrackerBoard({
   initialView = "active",
   versions = [],
   urlProjectKey,
+  readOnly=false, itemHrefBase, navigationBase="/work-tracker",
 }: WorkTrackerBoardProps) {
   const [projectSelection, setProjectSelection] = useState<string | null>(null);
   const [projectVersionId, setProjectVersionId] = useState(initialProjectVersionId);
@@ -165,12 +169,11 @@ export function WorkTrackerBoard({
   useEffect(() => {
     if (!projects || !projectPreferenceReady) return;
     rememberBrowserProject(projectKey);
-    window.history.replaceState(null, "", buildWorkTrackerHref({
-      projectKey,
-      projectVersionId: projectKey === "all" ? undefined : projectVersionId,
-      view,
-    }));
-  }, [projectKey, projectPreferenceReady, projectVersionId, projects, view]);
+    const standardHref=new URL(buildWorkTrackerHref({projectKey,projectVersionId:projectKey === "all" ? undefined : projectVersionId,view}),window.location.origin);
+    const target=new URL(navigationBase,window.location.origin);
+    standardHref.searchParams.forEach((value,key)=>target.searchParams.set(key,value));
+    window.history.replaceState(null,"",target.pathname+target.search);
+  }, [projectKey, projectPreferenceReady, projectVersionId, projects, view,navigationBase]);
 
   useEffect(() => {
     if (!openMenuId) return;
@@ -269,7 +272,7 @@ export function WorkTrackerBoard({
               {item.priority ?? "No priority"}
             </span>
           </div>
-          {targets.length > 0 ? (
+          {!readOnly && targets.length > 0 ? (
             <details
               className="work-tracker-card-actions"
               open={openMenuId === item.id}
@@ -339,7 +342,7 @@ export function WorkTrackerBoard({
           ) : null}
         </div>
 
-        <Link href={buildWorkItemDetailHref(item.id, {
+        <Link href={itemHrefBase?`${itemHrefBase}/${item.id}`:buildWorkItemDetailHref(item.id, {
           projectKey,
           projectVersionId,
           view,
