@@ -1,5 +1,5 @@
 BEGIN
-  set_config  
+  set_config
 --------------
  service_role
 (1 row)
@@ -8,18 +8,18 @@ INSERT 0 1
 INSERT 0 1
 INSERT 0 1
 INSERT 0 2
-              set_config              
+              set_config
 --------------------------------------
  aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa
 (1 row)
 
-  set_config   
+  set_config
 ---------------
  authenticated
 (1 row)
 
 SET
- save_concerto_milestone_plan 
+ save_concerto_milestone_plan
 ------------------------------
                             1
 (1 row)
@@ -30,9 +30,9 @@ INSERT 0 1
 SET
 DO
 RESET
- set_config 
+ set_config
 ------------
- 
+
 (1 row)
 
 SET
