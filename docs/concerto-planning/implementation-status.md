@@ -36,3 +36,9 @@ Do not connect the old engine to these metadata tables or label this candidate p
 Worktree `.worktrees/concerto-milestone-planning`, branch `feat/concerto-milestone-planning`, base origin/main f293099. Continue with host-owned PR preparation and CI. Production apply retains explicit authorization. Existing original project checkout preserved.
 
 Disposable container `concerto-planning-3046` created specifically for this task, no published network ports; stopped at handoff. Dependency node_modules symlink is task-local, removed before release preparation. Full verification command has exited; no preview server was started. OrbStack was started for this test and is left running as host container infrastructure; no unrelated containers were started or stopped.
+
+## CI dependency audit follow-up
+
+First PR35 CI passed full application verification and production build, then failed its dependency audit on pre-existing cross-spawn 7.0.6 (critical) and Next16.4.2 (moderate). Candidate now uses compatible cross-spawn7.1.2 and patch Next16.4.5, with no forced major upgrade. Fresh isolated dependency install completed; production-only audit reports zero vulnerabilities. Full Node24 release:verify on patched dependencies exited0: 172 files / 1211 tests, lint, typecheck, diff-check passed. Retained patched log is the current passing gate; older logs remain historical. Production migration SQL is unchanged.
+
+Patched Next16.4.5 production Turbopack build exited0; build log retained. New isolated node_modules directory is git-ignored, not a shared symlink.

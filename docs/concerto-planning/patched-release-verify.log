@@ -1,0 +1,42 @@
+
+> glaucon-politeia@0.1.0 release:verify
+> node scripts/release/work-tracker-verify.mjs
+
+
+[release:verify] tests
+
+> glaucon-politeia@0.1.0 test
+> vitest run --maxWorkers=1
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.6 /Users/glaucon/.openclaw/workspace/plato/projects/glaucon-politeia/.worktrees/concerto-milestone-planning
+
+
+[release:verify] tests
+
+[release:verify] lint
+
+ Test Files  172 passed (172)
+      Tests  1211 passed (1211)
+   Start at  13:14:12
+   Duration  391.36s (transform 2.93s, setup 11.29s, import 14.49s, tests 211.17s, environment 122.86s)
+
+
+[release:verify] lint
+
+> glaucon-politeia@0.1.0 lint
+> eslint .
+
+
+[release:verify] typecheck
+
+> glaucon-politeia@0.1.0 typecheck
+> tsc --noEmit
+
+
+[release:verify] diff-check
+
+RELEASE_VERIFY_RESULT={"ok":true,"failedStep":null,"results":[{"id":"tests","exitCode":0,"durationMs":394511,"signal":null,"timedOut":false},{"id":"lint","exitCode":0,"durationMs":12687,"signal":null,"timedOut":false},{"id":"typecheck","exitCode":0,"durationMs":11092,"signal":null,"timedOut":false},{"id":"diff-check","exitCode":0,"durationMs":35,"signal":null,"timedOut":false}]}
