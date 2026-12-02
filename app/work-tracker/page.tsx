@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { randomUUID } from "node:crypto";
 
 import { redirect } from "next/navigation";
@@ -129,6 +130,7 @@ export default async function WorkTrackerPage({
         <div>
           <p className="eyebrow shell-path">402v /work-tracker</p>
           <h1>Concerto</h1>
+          <Link href="/work-tracker/planning">Milestone 规划</Link>
           <p className="concerto-product-subtitle">Work Tracker</p>
           <p className="concerto-product-slogan">Where work and minds move in concert.</p>
         </div>
