@@ -1,6 +1,6 @@
 import dagre from '@dagrejs/dagre';
 import type {MilestonePlan} from './concerto-planning';
-export const GRAPH_CARD={width:212,height:126,gapX:64,gapY:40,padding:24};
+export const GRAPH_CARD={width:212,height:92,gapX:64,gapY:40,padding:24};
 export function layoutMilestoneGraph(tasks:MilestonePlan['tasks']) {
  const edges=tasks.flatMap(t=>t.dependsOn.map(from=>({from,to:t.itemId})));
  const ids=new Set(tasks.map(t=>t.itemId));

@@ -7,7 +7,7 @@ import {GRAPH_CARD,layoutMilestoneLanes} from '../../lib/observatory/milestone-g
 export const taskStates:Record<string,{label:string;color:string}>={ready:{label:'待执行',color:'#94a3b8'},reopened:{label:'退修',color:'#fb923c'},in_progress:{label:'执行中',color:'#38bdf8'},review:{label:'待复核',color:'#c084fc'},done:{label:'已完成',color:'#34d399'},waiting:{label:'等待中',color:'#fbbf24'},blocked:{label:'受阻',color:'#f87171'}};
 type TaskNode=Node<{title:string;owner:string;state:string;external:number},'task'>;
 function TaskCard({data,selected}:NodeProps<TaskNode>){const state=taskStates[data.state]??{label:data.state,color:'#94a3b8'};return <div className={`milestone-node ${selected?'is-selected':''}`} style={{borderLeftColor:state.color}}>
- <Handle type="target" position={Position.Left}/><strong title={data.title}>{data.title}</strong><div>{data.owner}</div><span style={{color:state.color}}>● {state.label}</span><small className="milestone-external">{data.external?`跨线前置 ${data.external} 项 · 点击查看`:""}</small><Handle type="source" position={Position.Right}/>
+ <Handle type="target" position={Position.Left}/><strong title={data.title}>{data.title}</strong><div className="milestone-node-meta"><span>{data.owner}</span><span style={{color:state.color}}>● {state.label}</span></div>{data.external?<small className="milestone-external">跨线前置 {data.external} 项 · 点击查看</small>:null}<Handle type="source" position={Position.Right}/>
  </div>;}
 type LaneNode=Node<{title:string;owners:string;count:number},'lane'>;
 function LaneBand({data}:NodeProps<LaneNode>){return <div className="milestone-lane-band"><strong>{data.title} · {data.count}项</strong><span>{data.owners}</span></div>;}
