@@ -28,3 +28,21 @@ it('disables wheel, pinch and double-click zoom while keeping explicit controls'
  render(<MilestoneDependencyGraph plan={plan} items={items}/>);
  expect(flowProps.current.zoomOnScroll).toBe(false);expect(flowProps.current.zoomOnPinch).toBe(false);expect(flowProps.current.zoomOnDoubleClick).toBe(false);
 });
+
+it('opens at readable scale instead of fitting a large milestone and exposes cross-line dependencies on demand',()=>{
+ render(<MilestoneDependencyGraph plan={plan} items={items}/>);
+ expect(flowProps.current.fitView).not.toBe(true);
+ expect((flowProps.current.defaultViewport as {zoom:number}).zoom).toBeGreaterThanOrEqual(0.85);
+ expect(screen.getByRole('checkbox',{name:/跨线/})).not.toBeChecked();
+});
+it('keeps cross-line prerequisites available without drawing them all initially',()=>{
+ const mixedPlan={...plan,tasks:[...plan.tasks,{itemId:'c',reviewerAgentId:'socrates',dependsOn:['b']}]};
+ const mixedItems=[...items.map(i=>({...i,title:`M4-STORY ${i.title}`})),{...items[1],id:'c',title:'M4-PUZZLE-IMPLEMENT 残局实现'}];
+ render(<MilestoneDependencyGraph plan={mixedPlan} items={mixedItems}/>);
+ expect(flowProps.current.edges).toHaveLength(1);
+ fireEvent.click(screen.getByRole('checkbox',{name:/跨线/}));expect(flowProps.current.edges).toHaveLength(2);
+ fireEvent.click(screen.getByRole('checkbox',{name:/跨线/}));
+ fireEvent.click(screen.getByRole('button',{name:'残局实现'}));
+ expect(screen.getByRole('complementary')).toHaveTextContent('剧情');
+ expect(flowProps.current.edges).toHaveLength(2);
+});

@@ -7036,3 +7036,17 @@ body {
 .milestone-planner .react-flow__controls button svg { width:16px; height:16px; max-width:16px; max-height:16px; flex-shrink:0; }
 .milestone-heading h1 { font-size:28px; font-weight:650; margin:8px 0; }
 .milestone-summary>h2 { font-size:20px; font-weight:600; margin:4px 0 10px; }
+
+/* Business swimlanes are a read-only presentation; task contracts remain unchanged. */
+.milestone-lane-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.milestone-lane-tabs button { padding:7px 12px; border:1px solid #475569; border-radius:8px; background:transparent; cursor:pointer; }
+.milestone-lane-tabs button[aria-pressed="true"] { background:#1e3a5f; color:#eff6ff; border-color:#60a5fa; }
+.milestone-lane-band { width:100%; height:100%; box-sizing:border-box; background:#18293b60; border:1px solid #42556b; border-radius:10px; pointer-events:none; }
+.milestone-lane-band strong { display:inline-block; padding:12px 18px; color:#dbeafe; font-size:16px; }
+.milestone-lane-band span { color:#b5c7dd; font-size:13px; }
+.milestone-cross-toggle { display:block; font-size:13px; margin:10px 0; }
+.milestone-canvas { height:620px; }
+.milestone-node strong { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.35; }
+.milestone-node { height:126px; }
+.milestone-external { display:block; min-height:16px; font-size:11px; color:#fbbf24; margin-top:5px; }
+@media(max-width:600px){ .milestone-canvas { height:500px; } }
