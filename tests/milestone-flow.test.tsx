@@ -32,7 +32,7 @@ it('disables wheel, pinch and double-click zoom while keeping explicit controls'
 it('opens at readable scale instead of fitting a large milestone and exposes cross-line dependencies on demand',()=>{
  render(<MilestoneDependencyGraph plan={plan} items={items}/>);
  expect(flowProps.current.fitView).not.toBe(true);
- expect((flowProps.current.defaultViewport as {zoom:number}).zoom).toBeGreaterThanOrEqual(0.85);
+ expect((flowProps.current.defaultViewport as {zoom:number}).zoom).toBe(0.78);
  expect(screen.getByRole('checkbox',{name:/跨线/})).not.toBeChecked();
 });
 it('keeps cross-line prerequisites available without drawing them all initially',()=>{

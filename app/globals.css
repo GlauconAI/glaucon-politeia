@@ -7008,7 +7008,7 @@ body {
 }
 
 /* Concerto milestone planning: read-only derived task graph. */
-.milestone-planner { width:100%; max-width:1400px; margin:32px auto; min-width:0; font-size:15px; line-height:1.8; }
+.milestone-planner { width:100%; max-width:none; margin:32px auto; min-width:0; font-size:15px; line-height:1.8; }
 .milestone-planner p { margin:12px 0; }
 .milestone-planner > p { color:var(--muted,#a9b9cc); margin:12px 0 28px; }
 .milestone-heading { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
@@ -7055,3 +7055,6 @@ body {
 .milestone-node .milestone-node-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0; }
 .milestone-external { display:block; font-size:11px; line-height:1.2; color:#fbbf24; margin-top:2px; }
 @media(max-width:600px){ .milestone-lane-tabs { padding:12px; gap:10px; } .milestone-summary>h2 { font-size:22px; } }
+
+.main-content.archive-main:has(.milestone-planner) { width:calc(100% - 48px); max-width:none; }
+@media(max-width:600px){.main-content.archive-main:has(.milestone-planner){width:calc(100% - 20px);}}
