@@ -42,3 +42,11 @@ Disposable container `concerto-planning-3046` created specifically for this task
 First PR35 CI passed full application verification and production build, then failed its dependency audit on pre-existing cross-spawn 7.0.6 (critical) and Next16.4.2 (moderate). Candidate now uses compatible cross-spawn7.1.2 and patch Next16.4.5, with no forced major upgrade. Fresh isolated dependency install completed; production-only audit reports zero vulnerabilities. Full Node24 release:verify on patched dependencies exited0: 172 files / 1211 tests, lint, typecheck, diff-check passed. Retained patched log is the current passing gate; older logs remain historical. Production migration SQL is unchanged.
 
 Patched Next16.4.5 production Turbopack build exited0; build log retained. New isolated node_modules directory is git-ignored, not a shared symlink.
+
+## Interactive graph local preview (#3065)
+
+The milestone UI now derives its read-only graph from the same plan and Work Items using React Flow13.0.3 with Dagre3.1.4. It supports one-milestone navigation, zoom/pan/fit-view, task inspection, and live draft layout. Connections and node positions cannot be edited on the canvas. No new business state or scheduler is introduced.
+
+An explicitly enabled development-only `/work-tracker/preview` route mounts the actual shared planner with isolated fixtures and an in-memory save adapter. Production mode rejects this route; normal `/work-tracker/planning` authentication and its save RPC remain unchanged. Local preview disables prompt capture and launches with empty Supabase variables, so editing fixture forms does not generate production writes. Reload restores the fixture set. This preview is not migrated-database or production acceptance.
+
+Browser verification: zoom/pan/fit-view, task inspection, M1/M2 switching, save(version1→2), 390px page without overflow; real planning still returns307 without authentication. Gateway-owned background process serves `http://localhost:4265/work-tracker/preview`. Lifecycle and stop/restart instructions are in the parent workspace `projects/concerto-planning-preview-20261202/local-service.md`. No push, merge, production migration or Loop switch was performed.

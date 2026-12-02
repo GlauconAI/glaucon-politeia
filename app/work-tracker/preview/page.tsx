@@ -1,0 +1,8 @@
+import {notFound} from 'next/navigation';
+import {LocalPlanningPreview} from '@/components/observatory/LocalPlanningPreview';
+import {localPlanningPreviewEnabled} from '@/lib/observatory/local-planning-preview';
+export const dynamic='force-dynamic';
+export default function PreviewPage(){
+ if(!localPlanningPreviewEnabled(process.env))notFound();
+ return <LocalPlanningPreview/>;
+}

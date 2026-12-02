@@ -81,11 +81,13 @@
     "observatory:concerto-terminal-conflicts:deploy": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/observatory/deploy-concerto-terminal-conflicts.ts"
   },
   "dependencies": {
+    "@dagrejs/dagre": "^3.1.4",
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.6.1",
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.105.4",
     "@types/three": "^0.184.1",
+    "@xyflow/react": "^13.0.3",
     "acorn": "^8.15.0",
     "cron-parser": "^5.10.1",
     "date-fns": "^4.1.0",
