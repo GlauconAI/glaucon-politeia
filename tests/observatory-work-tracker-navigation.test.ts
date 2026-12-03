@@ -33,3 +33,9 @@ describe("Work Tracker navigation", () => {
     expect(buildWorkItemDetailHref("item-1", { projectKey: "plato/dashboard", view: "active" })).toBe("/work-tracker/items/item-1?project=plato%2Fdashboard");
   });
 });
+
+// Panorama must round-trip the current list context.
+it("preserves milestone context in list and detail navigation", () => {
+ expect(buildWorkTrackerHref({projectKey:"shared/demo",projectVersionId:"v1",milestoneRef:"M4",view:"completed"})).toBe("/work-tracker?project=shared%2Fdemo&version=v1&milestone=M4&view=completed");
+ expect(buildWorkItemDetailHref("task",{projectKey:"shared/demo",milestoneRef:"M4"})).toBe("/work-tracker/items/task?project=shared%2Fdemo&milestone=M4");
+});

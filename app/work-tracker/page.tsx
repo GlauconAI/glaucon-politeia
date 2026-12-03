@@ -125,17 +125,13 @@ export default async function WorkTrackerPage({
   ) ? requestedVersion! : "all";
   const initialView = searchValue(params, "view") === "completed" ? "completed" : "active";
   const requestedMilestone=searchValue(params,"milestone");
-  let displayState=state;
-  if(requestedMilestone && initialProjectKey!=="all"){
-    try{
-      const client=await createSupabaseServerClient();
-      const result=await client.from("concerto_milestone_plans").select("plan").eq("project_key",initialProjectKey).eq("milestone_ref",requestedMilestone).maybeSingle();
-      if(result.error)throw new Error("Planning unavailable");
-      const plan=result.data ? MilestonePlanSchema.parse(result.data.plan) : null;
-      const memberIds=plan?new Set(plan.tasks.map(t=>t.itemId)):null;
-      displayState={...state,items:state.items.filter(item=>memberIds?memberIds.has(item.id):item.milestone_ref===requestedMilestone)};
-    }catch{return <p role="alert">Milestone 任务暂不可用，请稍后重试。</p>;}
-  }
+  let milestonePlans:{projectKey:string;milestoneRef:string;title:string;itemIds:string[]}[]=[];
+  try{
+    const client=await createSupabaseServerClient();
+    const result=await client.from("concerto_milestone_plans").select("plan");
+    if(result.error)throw new Error("Planning unavailable");
+    milestonePlans=(result.data??[]).map(row=>{const plan=MilestonePlanSchema.parse(row.plan);return {projectKey:plan.projectKey,milestoneRef:plan.milestoneRef,title:plan.title,itemIds:plan.tasks.map(t=>t.itemId)};});
+  }catch{/* Existing Work Items remain usable if planning is temporarily unavailable. */}
 
   return (
     <section className="observatory-page work-tracker-page">
@@ -143,7 +139,7 @@ export default async function WorkTrackerPage({
         <div>
           <p className="eyebrow shell-path">402v /work-tracker</p>
           <h1>Concerto</h1>
-          <Link href="/work-tracker/planning">Milestone 规划</Link>
+          <Link href="/work-tracker/planning">全景规划</Link>
           <p className="concerto-product-subtitle">Work Tracker</p>
           <p className="concerto-product-slogan">Where work and minds move in concert.</p>
         </div>
@@ -164,14 +160,15 @@ export default async function WorkTrackerPage({
 
       <div className="observatory-layout work-tracker-layout">
         <WorkTrackerBoard
-          state={displayState}
+          state={state}
           projects={projects}
           initialProjectKey={initialProjectKey}
           initialProjectVersionId={initialProjectVersionId}
           initialView={initialView}
           versions={versions}
           urlProjectKey={requestedProject}
-          navigationBase={requestedMilestone?`/work-tracker?milestone=${encodeURIComponent(requestedMilestone)}`:"/work-tracker"}
+          initialMilestoneRef={requestedMilestone}
+          milestonePlans={milestonePlans}
         />
       </div>
     </section>

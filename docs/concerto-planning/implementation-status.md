@@ -64,3 +64,9 @@ The dependency component now groups task identities into business swimlanes, wit
 For the existing M4 snapshot,56 tasks classify into7 lanes: common prerequisites4, story11, puzzle9, tutorial8, trial8, shared capabilities9, integration7. Its220 original edges reduce to84;52 are within-lane and32 are cross-lane. This is presentation simplification, not a semantic approval of every remaining dependency or a change to live planning. Existing tutorial→puzzle→trial content dependencies and puzzle implementation→trial implementation remain intact and inspectable.
 
 Current focused tests:19 passed across5 files, including all-pairs reachability over12 deterministic DAGs, lane positioning and controls. Browser verified100% initial scale,14px headings, story filtering, original Work Item linkage in details,52/84 edge toggle,390px page without horizontal overflow, unchanged wheel zoom and explicit zoom1→1.2. Full quality result is recorded in the task-local verification evidence.
+
+## Panorama production entry
+
+Work Items now offers Project / product-version / Milestone selection and a contextual panorama entry. The read-only planning route scopes saved plans to the selected context; list/detail links preserve the return filters and active/completed view. Product versions remain distinct from milestones. Empty saved planning is explicit; private local projections and simulated tasks are not imported into production.
+
+Release candidate verified on Node24:179 files/1237 tests, full release:verify exit0, production audit0 vulnerabilities.26 focused navigation/UI tests passed; local browser verified the contextual entry and390px width. Independent review found and verified fixes for UUID canonicalization and return context. Both001 and combined001→002 production rollback rehearsals passed, including admin/Agent RPC, audit, role denial and catalog probes. Deployment/production acceptance evidence is recorded separately after actual release.

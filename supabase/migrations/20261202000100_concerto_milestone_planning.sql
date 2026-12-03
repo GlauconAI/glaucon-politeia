@@ -42,6 +42,7 @@ begin
  or jsonb_typeof(p_plan->'tasks') is distinct from 'array' then raise exception 'INVALID_PLAN'; end if;
  if exists(select 1 from jsonb_object_keys(p_plan) k where k not in ('projectKey','milestoneRef','title','goal','acceptanceCriteria','ownerAgentId','tasks')) or exists(select 1 from unnest(array['projectKey','milestoneRef','title','goal','acceptanceCriteria','ownerAgentId']) k where jsonb_typeof(p_plan->k) is distinct from 'string') then raise exception 'INVALID_PLAN'; end if;
  if jsonb_array_length(p_plan->'tasks') not between 1 and 200 then raise exception 'INVALID_PLAN'; end if;
+ if exists(select 1 from jsonb_array_elements(p_plan->'tasks') t where jsonb_typeof(t->'itemId') is distinct from 'string' or (t->>'itemId') !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$') then raise exception 'INVALID_TASK'; end if;
  select array_agg((t->>'itemId')::uuid) into task_ids from jsonb_array_elements(p_plan->'tasks') t;
  if cardinality(task_ids)<>(select count(distinct x) from unnest(task_ids) x) then raise exception 'DUPLICATE_TASK'; end if;
  perform 1 from public.observatory_work_items i where i.id=any(task_ids) or i.id in (
@@ -56,10 +57,11 @@ begin
   if row_item.state in ('in_progress','review') then raise exception 'TASK_ACTIVE'; end if;
   if jsonb_typeof(task->'dependsOn') is distinct from 'array' then raise exception 'INVALID_DEPENDENCY'; end if;
   if jsonb_array_length(task->'dependsOn')>200 then raise exception 'INVALID_DEPENDENCY'; end if;
-  if exists(select 1 from public.concerto_milestone_plans p where (p.project_key,p.milestone_ref)<>(project,milestone) and exists(select 1 from jsonb_array_elements(p.plan->'tasks') t where t->>'itemId'=task->>'itemId')) then raise exception 'TASK_ALREADY_PLANNED'; end if;
+  if exists(select 1 from public.concerto_milestone_plans p where (p.project_key,p.milestone_ref)<>(project,milestone) and exists(select 1 from jsonb_array_elements(p.plan->'tasks') t where (t->>'itemId')::uuid=(task->>'itemId')::uuid)) then raise exception 'TASK_ALREADY_PLANNED'; end if;
   if exists(select 1 from jsonb_array_elements(task->'dependsOn') d where jsonb_typeof(d) is distinct from 'string') or jsonb_array_length(task->'dependsOn')<>(select count(distinct d) from jsonb_array_elements_text(task->'dependsOn') d) then raise exception 'INVALID_DEPENDENCY'; end if;
   if exists(select 1 from public.observatory_work_item_claims c where c.work_item_id=row_item.id and c.status='active') then raise exception 'TASK_ACTIVE'; end if;
   for dep in select jsonb_array_elements_text(task->'dependsOn') loop
+   if dep !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then raise exception 'INVALID_DEPENDENCY'; end if;
    if not(dep::uuid=any(task_ids)) or dep=task->>'itemId' then raise exception 'INVALID_DEPENDENCY'; end if;
   end loop;
  end loop;

@@ -18,3 +18,8 @@ it('switches milestones without creating or editing tasks',()=>{
  fireEvent.click(screen.getByRole('button',{name:/后续阶段/}));
  expect(screen.getByRole('heading',{name:'后续阶段'})).toBeInTheDocument();
 });
+
+it('preserves version and view on the contextual Work Items link',()=>{
+ render(<MilestonePlanner items={items} plans={[{plan,version:1}]} backHref="/work-tracker?project=shared%2Fdemo&version=v1&milestone=M4&view=completed"/>);
+ expect(screen.getByRole('link',{name:'在 Work Items 中查看任务'})).toHaveAttribute('href','/work-tracker?project=shared%2Fdemo&version=v1&milestone=M4&view=completed');
+});

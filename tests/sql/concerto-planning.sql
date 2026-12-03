@@ -15,6 +15,8 @@ select public.save_concerto_milestone_plan('{"projectKey":"shared/demo","milesto
 do $$declare p jsonb;begin
  select plan into p from public.concerto_milestone_plans where milestone_ref='M1';
  if not found then raise exception 'SAVE_FAILED';end if;
+ begin perform public.save_concerto_milestone_plan(jsonb_set(p,'{tasks,0,itemId}','"AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA"'),1);raise exception 'NONCANONICAL_UUID_ACCEPTED';exception when others then if sqlerrm<>'INVALID_TASK' then raise;end if;end;
+ begin perform public.save_concerto_milestone_plan(jsonb_set(p,'{tasks,1,dependsOn}','["AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA"]'),1);raise exception 'NONCANONICAL_DEPENDENCY_ACCEPTED';exception when others then if sqlerrm<>'INVALID_DEPENDENCY' then raise;end if;end;
  begin perform public.save_concerto_milestone_plan(jsonb_set(p,'{tasks,0,dependsOn}','[null]'),1); raise exception 'NULL_DEPENDENCY_NOT_CHECKED';exception when others then if sqlerrm<>'INVALID_DEPENDENCY' then raise;end if;end;
  begin perform public.save_concerto_milestone_plan(p,null); raise exception 'NULL_VERSION_NOT_CHECKED';exception when others then if sqlerrm<>'VERSION_CONFLICT' then raise;end if;end;
  begin perform public.save_concerto_milestone_plan(p,0); raise exception 'VERSION_NOT_CHECKED';exception when others then if sqlerrm<>'VERSION_CONFLICT' then raise;end if;end;

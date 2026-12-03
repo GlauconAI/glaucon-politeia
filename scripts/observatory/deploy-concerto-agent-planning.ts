@@ -9,6 +9,12 @@ for(const line of (await readFile(process.env.GLAUCON_POLITEIA_ENV_FILE??'.env.l
 let target;try{target=assertProductionSupabaseTarget(env);}catch{console.error('CONCERTO_AGENT_PLANNING_TARGET_INVALID');process.exit(1);}
 const sql=postgres(target.databaseUrl,{ssl:'require',max:1,connect_timeout:15,idle_timeout:5,onnotice:()=>{}});
 async function verify(tx:TransactionSql){
+ const definitions=await tx`select prosecdef,proconfig from pg_proc where oid in ('public.save_concerto_milestone_plan(jsonb,integer)'::regprocedure,'public._save_concerto_milestone_plan(jsonb,integer,uuid,text)'::regprocedure,'public.save_concerto_milestone_plan_as_agent(text,boolean,jsonb,integer)'::regprocedure,'public.read_concerto_milestone_plans_as_agent(text)'::regprocedure)`;
+ if(definitions.length!==4||definitions.some(r=>!r.prosecdef||!r.proconfig?.includes('search_path=public, pg_temp')))throw new Error('RPC_CONFIG_INVALID');
+ const tables=await tx`select relrowsecurity from pg_class where oid in ('public.concerto_milestone_plans'::regclass,'public.concerto_milestone_plan_events'::regclass)`;
+ if(tables.length!==2||tables.some(r=>!r.relrowsecurity))throw new Error('RLS_INVALID');
+ const policies=await tx`select roles,cmd,qual,with_check from pg_policies where schemaname='public' and tablename in ('concerto_milestone_plans','concerto_milestone_plan_events')`;
+ if(policies.length!==2||policies.some(p=>p.cmd!=='SELECT'||p.roles.length!==1||p.roles[0]!=='authenticated'||p.with_check!==null||!/^(?:public\.)?is_current_user_admin\(\)$/u.test(p.qual)))throw new Error('RLS_POLICY_INVALID');
  for(const signature of ['public.save_concerto_milestone_plan_as_agent(text,boolean,jsonb,integer)','public.read_concerto_milestone_plans_as_agent(text)']){
   for(const role of ['anon','authenticated','service_role']){const [r]=await tx`select has_function_privilege(${role},${signature},'EXECUTE') allowed`;if(r.allowed!==(role==='service_role'))throw new Error('RPC_GRANTS_INVALID');}
  }
@@ -27,10 +33,20 @@ try{
   try{await sql.begin(async tx=>{
    await tx`set local lock_timeout='3s'`;await tx`set local statement_timeout='30s'`;
    const base=await tx`select version from supabase_migrations.schema_migrations where version='20261202000100'`;
-   if(!base.length)throw new Error('BASE_PLANNING_MIGRATION_REQUIRED');
+   if(!base.length){
+    if(command!=='check')throw new Error('BASE_PLANNING_MIGRATION_REQUIRED');
+    await tx.unsafe(await readFile('supabase/migrations/20261202000100_concerto_milestone_planning.sql','utf8'));
+   }
    await tx.unsafe(source);await verify(tx);
    await tx`insert into supabase_migrations.schema_migrations(version,name,statements) values(${version},'concerto_agent_milestone_planning',${tx.array([source])})`;
-   if(command==='check')throw rollback;
+   if(command==='check'){
+    const [collision]=await tx`select exists(select 1 from auth.users where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') or exists(select 1 from public.observatory_work_items where id in ('11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222')) or exists(select 1 from public.concerto_milestone_plans) collision`;
+    if(collision.collision)throw new Error('PROBE_FIXTURE_COLLISION');
+    const fixture=(path:string)=>readFile(path,'utf8').then(s=>s.replace(/^\\set.*$/gmu,'').replace(/^begin;$/gmu,'').replace(/^rollback;$/gmu,''));
+    await tx.unsafe(await fixture('tests/sql/concerto-planning.sql'));
+    await tx.unsafe(await fixture('tests/sql/concerto-agent-planning.sql'));
+    throw rollback;
+   }
   });}catch(e){if(e!==rollback)throw e;}
   console.log(JSON.stringify({command,applied:command==='apply',verified:true}));
  }
