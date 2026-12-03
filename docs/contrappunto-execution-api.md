@@ -43,7 +43,7 @@ Migration `20261203000300_concerto_execution_custody.sql` 新增唯一服务角�
 
 完全相同的 claim 请求可幂等重放，但重放也必须证明原 claim 仍 active、未过期、版本与任务版本/规划修订未漂移，不能借旧 receipt 复活执行。
 
-`POST execution-submit`：严格 `{expectedVersion,claimId,expectedClaimVersion,summary,evidenceUrl,artifactSha256,idempotencyKey}`。本人 active claim、任务与 claim 双版本、https 地址、64位小写 artifact SHA 必须齐全。在同一事务调用旧 complete claim RPC→review，再添加 SHA-labelled evidence；不进入 done。摘要同样包含 immutable SHA。任何一步失败整笔回滚；原提交成功后完全相同重放返回原结果。
+`POST execution-submit`：严格 `{expectedVersion,claimId,expectedClaimVersion,summary,evidenceUrl,artifactSha256,idempotencyKey}`。本人 active claim、任务与 claim 双版本、https 地址、64位小写 artifact SHA 必须齐全。在同一事务调用旧 complete claim RPC→review，再对它刚创建的唯一证据行绑定 SHA label 并追加 before/after 审计；不进入 done。摘要同样包含 immutable SHA。任何一步失败整笔回滚；原提交成功后完全相同重放返回原结果。
 
 已在隔离 SQL fixture 实跑：未完成前置拒绝、错误 actor 拒绝、CAS 冲突、唯一 active claim、领取重放、续期 checkpoint、缺少 SHA 拒绝、提交进入 review、本人复核拒绝、指定复核人退修、同任务新 lease、过期续期/重新领取拒绝。没有调用全局 sweep，也没有操作生产。
 
@@ -65,3 +65,5 @@ node_modules/.bin/vitest run --config scripts/contrappunto/vitest-canary.config.
 ```
 
 该测试调用真实认证 handler、repository、独立临时 PostgreSQL、持久 journal，生成真实文件并由另一身份核验内容和 SHA。覆盖领取、checkpoint、提前退出原任务续做、提交、退修、新 lease、再次提交、接纳及后继释放。Request/Response 使用本地路由适配，不启动公开服务器；host 是脚本替身，未运行真实模型或真实SDK派工。生产凭据接入、完整生产迁移演练及真实宿主验收必须另做，不能用这项测试代替。
+
+同一任务每个新复核结果应使用独立证据 URL；同 operation 的精确重放复用原结果，不重复插入。提交复用 complete RPC 返回的唯一 evidence.id，只更新其 SHA label 并追加 metadata 审计；不再次插入同 URL，也不额外增加 Work Item 版本。该标签绑定失败时，完成 claim、review 状态、证据与操作回执全部回滚。

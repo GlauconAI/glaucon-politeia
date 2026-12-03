@@ -4,7 +4,7 @@ begin;
 create function public.apply_concerto_execution_custody(p_agent_id text,p_is_project_owner boolean,p_project_key text,p_work_item_id uuid,p_kind text,p_mutation jsonb,p_request_fingerprint text)
 returns jsonb language plpgsql security definer set search_path=pg_catalog as $$
 declare item public.observatory_work_items;planning public.concerto_milestone_plans;task jsonb;claim public.observatory_work_item_claims;old_operation public.observatory_agent_work_item_operations;
- key text;expected integer;lease integer;result jsonb;completed jsonb;added jsonb;claim_json jsonb;derived_key text;
+ key text;expected integer;lease integer;result jsonb;completed jsonb;submitted_evidence public.observatory_work_item_evidence;claim_json jsonb;
 begin
  if auth.role() is distinct from 'service_role' or p_agent_id is null or p_agent_id !~ '^[a-z][a-z0-9-]{0,79}$' or p_kind not in ('claim','submit') then raise exception 'FORBIDDEN';end if;
  if p_mutation is null or jsonb_typeof(p_mutation) is distinct from 'object' or p_request_fingerprint is null or p_request_fingerprint !~ '^[a-f0-9]{64}$' then raise exception 'FORBIDDEN';end if;
@@ -20,8 +20,6 @@ begin
  perform pg_advisory_xact_lock(hashtextextended('concerto-planning',0));
  lock table public.observatory_work_items in row exclusive mode;
  perform pg_advisory_xact_lock(hashtextextended(p_agent_id||':'||key,0));
- derived_key:='submit-artifact:'||md5(p_agent_id||':'||key);
- perform pg_advisory_xact_lock(hashtextextended(p_agent_id||':'||derived_key,0));
  select * into old_operation from public.observatory_agent_work_item_operations where agent_id=p_agent_id and idempotency_key=key;
  if old_operation.id is not null then
   if old_operation.action<>'update' or old_operation.work_item_id<>p_work_item_id or old_operation.request_fingerprint<>p_request_fingerprint or old_operation.result->>'executionCustodyKind' is distinct from p_kind or old_operation.result->>'projectKey' is distinct from p_project_key then raise exception 'IDEMPOTENCY_CONFLICT';end if;
@@ -83,8 +81,20 @@ begin
   if claim.status<>'active' or claim.lease_expires_at<=now() then raise exception 'CLAIM_EXPIRED';end if;
   if item.state<>'in_progress' then raise exception 'INVALID_TRANSITION';end if;
   completed:=public.complete_observatory_work_item_claim(claim.id,p_agent_id,claim.claim_version,item.version,(p_mutation->>'summary')||' sha256:'||(p_mutation->>'artifactSha256'),p_mutation->>'evidenceUrl');
-  added:=public.execute_observatory_agent_work_item_command(p_agent_id,false,p_project_key,item.id,(completed->'work_item'->>'version')::integer,'add_evidence',jsonb_build_object('label','Artifact SHA-256: '||(p_mutation->>'artifactSha256'),'url',p_mutation->>'evidenceUrl'),derived_key,p_request_fingerprint);
-  result:=jsonb_build_object('claim',jsonb_build_object('id',claim.id,'version',(completed->'claim'->>'claim_version')::integer),'workItemVersion',(added->'workItem'->>'version')::integer,'workItem',added->'workItem','evidence',added->'evidence');
+  -- complete already inserts the unique active URL. Bind the immutable SHA to
+  -- that exact new row; a second add_evidence would violate its URL constraint.
+  update public.observatory_work_item_evidence e
+   set label='Artifact SHA-256: '||(p_mutation->>'artifactSha256')
+   where e.id=(completed->'evidence'->>'id')::uuid and e.work_item_id=item.id
+    and e.created_by_agent=p_agent_id and e.url=p_mutation->>'evidenceUrl'
+    and e.removed_at is null
+   returning e.* into strict submitted_evidence;
+  insert into public.observatory_work_item_events(work_item_id,event_type,actor_id,agent_id,data)
+   values(item.id,'updated',null,p_agent_id,jsonb_build_object('action','execution_submission_artifact',
+    'evidence_id',submitted_evidence.id,'artifactSha256',p_mutation->>'artifactSha256',
+    'before',completed->'evidence','after',to_jsonb(submitted_evidence),
+    'work_item_version',(completed->'work_item'->>'version')::integer));
+  result:=jsonb_build_object('claim',jsonb_build_object('id',claim.id,'version',(completed->'claim'->>'claim_version')::integer),'workItemVersion',(completed->'work_item'->>'version')::integer,'workItem',completed->'work_item','evidence',to_jsonb(submitted_evidence));
  end if;
  result:=result||jsonb_build_object('executionCustodyKind',p_kind,'projectKey',p_project_key);
  insert into public.observatory_agent_work_item_operations(agent_id,idempotency_key,action,request_fingerprint,work_item_id,result) values(p_agent_id,key,'update',p_request_fingerprint,item.id,result);

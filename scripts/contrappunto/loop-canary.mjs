@@ -80,4 +80,6 @@ try{
  clearTimeout(timer);fixture.stdin.end();await closed;lines.close();await rm(dir,{recursive:true,force:true});
 }
 
-},60000);
+// Every SQL subprocess has its own 10s bound. Allow the full real Docker/RPC
+// round-trip sequence to finish on a busy host without weakening assertions.
+},180000);

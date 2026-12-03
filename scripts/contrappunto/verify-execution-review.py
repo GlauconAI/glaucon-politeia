@@ -23,6 +23,7 @@ try:
  create table public.observatory_agent_work_item_operations(id uuid primary key default gen_random_uuid(),agent_id text,idempotency_key text,action text,request_fingerprint text,work_item_id uuid,result jsonb,created_at timestamptz default now(),unique(agent_id,idempotency_key));
  create table public.observatory_work_item_events(id uuid primary key default gen_random_uuid(),created_at timestamptz not null default now(),work_item_id uuid,event_type text,actor_id uuid,agent_id text,data jsonb);
  ''')
+ core=(root/'supabase/migrations/20260723000100_work_tracker_core.sql').read_text();index_start=core.index('create unique index observatory_work_item_evidence_active_url_idx');index_end=core.index('alter table public.observatory_work_item_evidence',index_start);sql(core[index_start:index_end]);
  source=(root/'supabase/migrations/20260926000100_concerto_agent_work_item_api.sql').read_text();start=source.index('create function public.execute_observatory_agent_work_item_command(');end=source.index('revoke all privileges on function public.execute_observatory_agent_work_item_command(',start)
  sql(source[start:end]);operations=(root/'supabase/migrations/20261027000100_concerto_public_execution_interfaces.sql').read_text();op_start=operations.index('create function public.read_observatory_agent_work_item_operation(');op_end=operations.index('create function public.bind_observatory_work_item_execution_as_agent(',op_start);sql(operations[op_start:op_end]);sql((root/'supabase/migrations/20261203000200_concerto_execution_review.sql').read_text())
  sql("alter table observatory_work_items add column type text default 'feature',add column risk_level text default 'low',add column agent_claim_enabled boolean default true,add column authorized_paths text[] default array['src'],add column allowed_action_classes text[] default array['code_edit'],add column claim_approved_by uuid default gen_random_uuid(),add column claim_approved_at timestamptz default now();")
@@ -71,7 +72,7 @@ try:
  denied(review(mutation,fp='b'*64),'IDEMPOTENCY_CONFLICT')
  # Rework uses the actual supported review->in_progress transition.
  sql(f"update observatory_work_items set state='review',version=8 where id='{item}';")
- fresh=next(i for i in context('main',True)['items'] if i['id']==item);m2={**mutation,'decision':'rework','expectedVersion':8,'idempotencyKey':'test-review-2'};m2['submissionDigest']=hashlib.sha256(json.dumps({'id':item,'version':8,'evidence':fresh['evidence']},sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
+ fresh=next(i for i in context('main',True)['items'] if i['id']==item);m2={**mutation,'decision':'rework','expectedVersion':8,'idempotencyKey':'test-review-2','evidenceUrl':'https://example.com/review-2'};m2['submissionDigest']=hashlib.sha256(json.dumps({'id':item,'version':8,'evidence':fresh['evidence']},sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
  result=json.loads(sql(review(m2,snapshot=fresh['evidence'])));assert result['workItem']['state']=='in_progress'
  denied(f"set request.jwt.claim.role='authenticated';select read_concerto_execution_context('main',true,'shared/demo','{item}');",'FORBIDDEN')
  # Exact task custody tests use real claims table + real renew/complete SQL.
@@ -100,18 +101,27 @@ try:
  progress_changed=next(i for i in context('plato')['items'] if i['id']==item)['progress'];assert progress_changed[-1]['progress']=='Ready for review' and progress_changed[0]['progress']=='Stale progress'
  submit={'expectedVersion':21,'claimId':cid,'expectedClaimVersion':4,'summary':'Artifact ready','artifactSha256':'d'*64,'evidenceUrl':'https://example.com/immutable-build','idempotencyKey':'submit-1'}
  denied(custody('submit',{**submit,'artifactSha256':''}),'FORBIDDEN')
- submitted=json.loads(sql(custody('submit',submit)));assert submitted['workItemVersion']==23 and submitted['workItem']['state']=='review' and 'd'*64 in submitted['evidence']['label']
+ before_submit_evidence=sql(f"select count(*) from observatory_work_item_evidence where work_item_id='{item}';")
+ sql("create function fail_artifact_bind() returns trigger language plpgsql as $$begin if new.label like 'Artifact SHA-256:%' then raise exception 'FORCED_ARTIFACT_BIND_FAILURE';end if;return new;end$$;create trigger fail_artifact_bind before update on observatory_work_item_evidence for each row execute function fail_artifact_bind();")
+ denied(custody('submit',submit),'FORCED_ARTIFACT_BIND_FAILURE')
+ assert sql(f"select count(*) from observatory_work_item_evidence where work_item_id='{item}';")==before_submit_evidence
+ assert sql(f"select status from observatory_work_item_claims where id='{cid}';").strip()=='active'
+ assert sql(f"select version from observatory_work_items where id='{item}';").strip()=='21'
+ sql('drop trigger fail_artifact_bind on observatory_work_item_evidence;')
+ submitted=json.loads(sql(custody('submit',submit)));assert submitted['workItemVersion']==22 and submitted['workItem']['state']=='review' and 'd'*64 in submitted['evidence']['label']
+ assert sql(f"select count(*) from observatory_work_item_evidence where work_item_id='{item}' and url='https://example.com/immutable-build' and removed_at is null;").strip()=='1'
+ assert sql(f"select data->'after'->>'id' from observatory_work_item_events where work_item_id='{item}' and data->>'action'='execution_submission_artifact';").strip()==submitted['evidence']['id']
  assert json.loads(sql(custody('submit',submit)))==submitted
  # Authenticated owner/executor cannot self-accept even with owner flag.
  fresh=next(i for i in context('alfred')['items'] if i['id']==item)
- m3={**mutation,'expectedVersion':23,'decision':'rework','idempotencyKey':'review-rework-3'};m3['submissionDigest']=hashlib.sha256(json.dumps({'id':item,'version':23,'evidence':fresh['evidence']},sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
+ m3={**mutation,'expectedVersion':22,'decision':'rework','idempotencyKey':'review-rework-3','evidenceUrl':'https://example.com/review-3'};m3['submissionDigest']=hashlib.sha256(json.dumps({'id':item,'version':22,'evidence':fresh['evidence']},sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
  denied(review(m3,snapshot=fresh['evidence']).replace("'alfred',false","'plato',true"),'REVIEWER_CHANGED')
- reworked=json.loads(sql(review(m3,snapshot=fresh['evidence'])));assert reworked['workItem']['version']==25
- next_lease=json.loads(sql(custody('claim',{'expectedVersion':25,'expectedPlanRevision':1,'idempotencyKey':'rework-claim'})));assert next_lease['workItemVersion']==25
+ reworked=json.loads(sql(review(m3,snapshot=fresh['evidence'])));assert reworked['workItem']['version']==24
+ next_lease=json.loads(sql(custody('claim',{'expectedVersion':24,'expectedPlanRevision':1,'idempotencyKey':'rework-claim'})));assert next_lease['workItemVersion']==24
  sql(f"update observatory_work_item_claims set lease_expires_at=now()-interval '1 second' where id='{next_lease['claim']['id']}';")
- denied(custody('claim',{'expectedVersion':25,'expectedPlanRevision':1,'idempotencyKey':'expired-renew','previousClaimId':next_lease['claim']['id'],'expectedClaimVersion':1}),'CLAIM_EXPIRED')
- denied(custody('claim',{'expectedVersion':25,'expectedPlanRevision':1,'idempotencyKey':'expired-reclaim'}),'CLAIM_CONFLICT')
+ denied(custody('claim',{'expectedVersion':24,'expectedPlanRevision':1,'idempotencyKey':'expired-renew','previousClaimId':next_lease['claim']['id'],'expectedClaimVersion':1}),'CLAIM_EXPIRED')
+ denied(custody('claim',{'expectedVersion':24,'expectedPlanRevision':1,'idempotencyKey':'expired-reclaim'}),'CLAIM_CONFLICT')
  assert sql(f"select status from observatory_work_item_claims where id='{next_lease['claim']['id']}';").strip()=='active'
- print(json.dumps({'result':'pass','assertions':['participant read','nonparticipant denied','other-task rich fields redacted','reviewer equality','snapshot drift','digest mismatch','second-write failure atomic rollback','accept','exact replay','idempotency collision','rework','non-service denied','dependencies required','exact-task claim','lease renewal checkpoint','claim conflict','stale CAS','submit review not done','artifact SHA recorded','submit exact replay','owner self-accept denied','authenticated rework custody','expired lease never reclaimed','generic owner-assignee planned done denied','unplanned legacy done preserved','progress ordered same/changed'],'table_fixture':'minimal item/event tables with original claim-policy constraints, original full claims table and actual command/renew/complete functions','production_access':False},indent=2))
+ print(json.dumps({'result':'pass','assertions':['participant read','nonparticipant denied','other-task rich fields redacted','reviewer equality','snapshot drift','digest mismatch','second-write failure atomic rollback','accept','exact replay','idempotency collision','rework','non-service denied','dependencies required','exact-task claim','lease renewal checkpoint','claim conflict','stale CAS','submit review not done','artifact SHA recorded','submit exact replay','owner self-accept denied','authenticated rework custody','expired lease never reclaimed','generic owner-assignee planned done denied','unplanned legacy done preserved','progress ordered same/changed','active URL uniqueness preserved','artifact SHA row identity/audit','artifact relabel failure rolls back completion'],'table_fixture':'minimal item/event tables with original claim-policy constraints, original full claims table and actual command/renew/complete functions','production_access':False},indent=2))
 finally:
  subprocess.run(['docker','rm','--force',container],check=True,stdout=subprocess.DEVNULL)
