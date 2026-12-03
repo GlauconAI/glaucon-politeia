@@ -36,11 +36,13 @@ export function rememberProject(storage: Pick<Storage, "setItem" | "removeItem">
 export function buildWorkTrackerHref(input: {
   projectKey?: string;
   projectVersionId?: string;
+  milestoneRef?: string;
   view?: WorkTrackerView;
 }) {
   const search = new URLSearchParams();
   if (input.projectKey && input.projectKey !== "all") search.set("project", input.projectKey);
   if (input.projectVersionId && input.projectVersionId !== "all") search.set("version", input.projectVersionId);
+  if (input.milestoneRef && input.milestoneRef !== "all") search.set("milestone", input.milestoneRef);
   if (input.view === "completed") search.set("view", "completed");
   const query = search.toString();
   return `/work-tracker${query ? `?${query}` : ""}`;
@@ -49,6 +51,7 @@ export function buildWorkTrackerHref(input: {
 export function buildWorkItemDetailHref(itemId: string, input: {
   projectKey?: string;
   projectVersionId?: string;
+  milestoneRef?: string;
   view?: WorkTrackerView;
 }) {
   const listHref = buildWorkTrackerHref(input);

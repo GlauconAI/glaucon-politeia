@@ -621,3 +621,13 @@ describe("WorkTrackerBoard", () => {
     expect(screen.getByText(/capture the first work item/i)).toBeInTheDocument();
   });
 });
+
+it("opens panorama with the selected milestone and clears it when project changes",async()=>{
+ window.history.replaceState(null,"","/work-tracker?project=plato%2Fdashboard");
+ render(<WorkTrackerBoard state={{status:"ready",items:[item,{...item,id:"other",title:"Other milestone",milestone_ref:"M5"}]}} projects={projects} versions={versions} initialProjectKey="plato/dashboard" urlProjectKey="plato/dashboard" milestonePlans={[{projectKey:"plato/dashboard",milestoneRef:"OBS-M3",title:"Dashboard milestone",itemIds:[item.id]}]}/>);
+ fireEvent.change(screen.getByLabelText("Milestone"),{target:{value:"OBS-M3"}});
+ expect(screen.getByRole("link",{name:"全景规划"})).toHaveAttribute("href","/work-tracker/planning?project=plato%2Fdashboard&milestone=OBS-M3");
+ expect(screen.queryByText("Other milestone")).not.toBeInTheDocument();
+ fireEvent.change(screen.getByLabelText("Filter by Project"),{target:{value:"all"}});
+ expect(screen.queryByLabelText("Milestone")).not.toBeInTheDocument();
+});

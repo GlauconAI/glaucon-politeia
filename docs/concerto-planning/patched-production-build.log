@@ -1,0 +1,78 @@
+
+> glaucon-politeia@0.1.0 build
+> next build
+
+▲ Next.js 16.4.5 (Turbopack)
+✓ Running next.config.ts took 974ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 6.5s
+  Running TypeScript ...
+  Finished TypeScript in 10.2s ...
+  Collecting page data using 5 workers ...
+  Generating static pages using 5 workers (0/33) ...
+  Generating static pages using 5 workers (8/33)
+  Generating static pages using 5 workers (16/33)
+  Generating static pages using 5 workers (24/33)
+✓ Generating static pages using 5 workers (33/33) in 1397ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /admin/prompts
+├ ƒ /api/concerto/operations
+├ ƒ /api/concerto/project-associations
+├ ƒ /api/concerto/project-associations/snapshot
+├ ƒ /api/concerto/project-work-snapshot
+├ ƒ /api/concerto/work-items
+├ ƒ /api/concerto/work-items/[id]
+├ ƒ /api/concerto/work-items/[id]/execution-binding
+├ ƒ /api/dashboard/work-items/claims
+├ ƒ /api/dashboard/work-items/claims/[id]
+├ ƒ /api/prompts
+├ ƒ /api/prompts/bulk
+├ ƒ /api/prompts/export
+├ ƒ /api/prompts/retention
+├ ƒ /api/prompts/stats
+├ ƒ /archive
+├ ƒ /auth
+├ ƒ /auth/callback
+├ ƒ /dashboard
+├ ƒ /dashboard/automations
+├ ƒ /dashboard/crons
+├ ƒ /dashboard/decisions
+├ ƒ /dashboard/projects
+├ ƒ /dashboard/projects/[projectSlug]
+├ ƒ /dashboard/skills
+├ ƒ /dashboard/work-items/[id]
+├ ○ /earth-revolution
+├ ƒ /editor
+├ ƒ /editor/[slug]
+├ ƒ /family
+├ ƒ /fragments
+├ ○ /icon.svg
+├ ○ /lab/world
+├ ƒ /learn
+├ ○ /observatory
+├ ƒ /orchestrator
+├ ƒ /orchestrator/artifact
+├ ƒ /posts/[slug]
+├ ƒ /products
+├ ƒ /profile/[username]
+├ ƒ /profile/me
+├ ○ /robots.txt
+├ ƒ /search
+├ ○ /sitemap.xml
+├ ƒ /sites
+├ ƒ /tags/[tag]
+├ ○ /todos
+├ ƒ /work-tracker
+├ ƒ /work-tracker/items/[id]
+└ ƒ /work-tracker/planning
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand

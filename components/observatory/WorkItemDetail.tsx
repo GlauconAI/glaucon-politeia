@@ -66,6 +66,7 @@ type WorkItemDetailProps = {
   agentIds?: readonly string[];
   versions?: ObservatoryProjectVersionRow[];
   backHref?: string;
+  readOnly?: boolean;
 };
 
 const stateLabels = {
@@ -173,6 +174,7 @@ export function WorkItemDetail({
   agentIds = [],
   versions = [],
   backHref = "/work-tracker",
+  readOnly=false,
 }: WorkItemDetailProps) {
   const [updateState, updateFormAction, updating] = useActionState(
     updateAction,
@@ -253,6 +255,7 @@ export function WorkItemDetail({
       syncControlledFields();
     }
   }, [updateState]);
+  if(readOnly)return <article className="work-item-detail"><header className="work-item-detail-header"><div><p className="eyebrow">Concerto / Item · 只读快照</p><Link href={backHref}>← 返回 Concerto</Link><h1>{item.title}</h1><div className="work-item-detail-badges"><span>{stateLabels[item.state]}</span><span>{item.type}</span><span>Assigned · {item.assigned_agent_id}</span><span>修订 {item.version}</span></div></div></header><section className="milestone-summary"><h2>任务说明</h2><p style={{whiteSpace:'pre-wrap'}}>{item.description}</p><h2>验收标准</h2><p style={{whiteSpace:'pre-wrap'}}>{item.acceptance_criteria}</p><p>Work Item ID：{item.id}</p><p>Milestone：{item.milestone_ref??'未标注'} · 执行绑定：{item.work_package_id??'未绑定'} · Plan修订：{item.plan_revision??'未绑定'}</p><p>状态及文字来自 Work Tracker 只读快照。此页不修改任务，也不替代正式证据复核。</p></section></article>;
   const readyFailures = getObservatoryReadyGateFailures({
     acceptanceCriteria: item.acceptance_criteria,
     priority: item.priority,

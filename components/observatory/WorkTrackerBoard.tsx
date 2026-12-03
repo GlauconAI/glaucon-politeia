@@ -65,6 +65,12 @@ type WorkTrackerBoardProps = {
   initialView?: WorkTrackerView;
   versions?: ObservatoryProjectVersionRow[];
   urlProjectKey?: string;
+  readOnly?: boolean;
+  itemHrefBase?: string;
+  navigationBase?: string;
+  planningHrefBase?: string;
+  initialMilestoneRef?: string;
+  milestonePlans?: {projectKey:string;milestoneRef:string;title:string;itemIds:string[]}[];
 };
 
 const stateLabels: Record<ObservatoryWorkItemState, string> = {
@@ -112,9 +118,12 @@ export function WorkTrackerBoard({
   initialView = "active",
   versions = [],
   urlProjectKey,
+  readOnly=false, itemHrefBase, navigationBase="/work-tracker",
+  initialMilestoneRef="all", milestonePlans=[], planningHrefBase="/work-tracker/planning",
 }: WorkTrackerBoardProps) {
   const [projectSelection, setProjectSelection] = useState<string | null>(null);
   const [projectVersionId, setProjectVersionId] = useState(initialProjectVersionId);
+  const [milestoneRef, setMilestoneRef] = useState(initialMilestoneRef);
   const [view, setView] = useState<WorkTrackerView>(initialView);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const menuRefs = useRef(new Map<string, HTMLDetailsElement>());
@@ -152,10 +161,11 @@ export function WorkTrackerBoard({
       (item) =>
         resolveWorkItemProject(item, projects)?.projectKey === projectKey,
     );
-    return projectVersionId === "all"
-      ? projectItems
-      : projectItems.filter((item) => item.project_version_id === projectVersionId);
-  }, [projectKey, projectVersionId, projects, state]);
+    const versionItems=projectVersionId === "all" ? projectItems : projectItems.filter(item=>item.project_version_id===projectVersionId);
+    if(milestoneRef==="all")return versionItems;
+    const plan=milestonePlans.find(p=>p.projectKey===projectKey&&p.milestoneRef===milestoneRef);
+    return versionItems.filter(item=>plan?plan.itemIds.includes(item.id):item.milestone_ref===milestoneRef);
+  }, [projectKey, projectVersionId, projects, state,milestoneRef,milestonePlans]);
 
   const versionsById = useMemo(
     () => new Map(versions.map((version) => [version.id, version])),
@@ -165,12 +175,11 @@ export function WorkTrackerBoard({
   useEffect(() => {
     if (!projects || !projectPreferenceReady) return;
     rememberBrowserProject(projectKey);
-    window.history.replaceState(null, "", buildWorkTrackerHref({
-      projectKey,
-      projectVersionId: projectKey === "all" ? undefined : projectVersionId,
-      view,
-    }));
-  }, [projectKey, projectPreferenceReady, projectVersionId, projects, view]);
+    const standardHref=new URL(buildWorkTrackerHref({projectKey,milestoneRef,projectVersionId:projectKey === "all" ? undefined : projectVersionId,view}),window.location.origin);
+    const target=new URL(navigationBase,window.location.origin);
+    standardHref.searchParams.forEach((value,key)=>target.searchParams.set(key,value));
+    window.history.replaceState(null,"",target.pathname+target.search);
+  }, [projectKey, projectPreferenceReady, projectVersionId, projects, view,navigationBase,milestoneRef]);
 
   useEffect(() => {
     if (!openMenuId) return;
@@ -269,7 +278,7 @@ export function WorkTrackerBoard({
               {item.priority ?? "No priority"}
             </span>
           </div>
-          {targets.length > 0 ? (
+          {!readOnly && targets.length > 0 ? (
             <details
               className="work-tracker-card-actions"
               open={openMenuId === item.id}
@@ -339,9 +348,10 @@ export function WorkTrackerBoard({
           ) : null}
         </div>
 
-        <Link href={buildWorkItemDetailHref(item.id, {
+        <Link href={itemHrefBase?`${itemHrefBase}/${item.id}`:buildWorkItemDetailHref(item.id, {
           projectKey,
           projectVersionId,
+          milestoneRef,
           view,
         })}>{item.title}</Link>
 
@@ -419,6 +429,7 @@ export function WorkTrackerBoard({
                 onChange={(nextProjectKey) => {
                   setProjectSelection(nextProjectKey);
                   setProjectVersionId("all");
+                  setMilestoneRef("all");
                 }}
                 allowAll
                 selectLabel="Filter by Project"
@@ -444,6 +455,17 @@ export function WorkTrackerBoard({
             </div>
           ) : null}
         </div>
+        {projectKey!=="all" ? <div className="work-tracker-filter">
+          <label htmlFor="work-tracker-milestone-filter">Milestone</label>
+          <select id="work-tracker-milestone-filter" value={milestoneRef} onChange={event=>setMilestoneRef(event.target.value)}>
+            <option value="all">全部 Milestone</option>
+            {Array.from(new Map([
+              ...milestonePlans.filter(p=>p.projectKey===projectKey).map(p=>[p.milestoneRef,p.title] as const),
+              ...(state.status==="ready"?state.items.filter(i=>resolveWorkItemProject(i,projects??[])?.projectKey===projectKey&&i.milestone_ref).map(i=>[i.milestone_ref!,i.milestone_ref!] as const):[]),
+            ].reverse()).entries()).sort(([a],[b])=>a.localeCompare(b)).map(([ref,title])=><option key={ref} value={ref}>{title===ref?ref:`${ref} · ${title}`}</option>)}
+          </select>
+          <Link href={planningHrefBase+buildWorkTrackerHref({projectKey,projectVersionId,milestoneRef,view}).replace("/work-tracker","")}>全景规划</Link>
+        </div>:null}
         <span className="work-tracker-item-count">
           {filteredItems.length} of {state.items.length} items
         </span>

@@ -105,7 +105,7 @@ export default async function WorkItemPage({ params, searchParams = Promise.reso
       currentAdmin={currentAdmin}
       projects={projects}
       versions={versions}
-      backHref={buildWorkTrackerHref({ projectKey, projectVersionId, view })}
+      backHref={buildWorkTrackerHref({ projectKey, projectVersionId, milestoneRef: value("milestone"), view })}
       agentIds={(overviewState.snapshot.agents ?? []).map((agent) => agent.id)}
       projectControls={
         "project_controls" in overviewState.snapshot

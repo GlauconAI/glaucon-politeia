@@ -1,0 +1,10 @@
+import {readFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+const args=process.argv.slice(2);
+if(args.length!==2||args[0]!=='--container'||!/^concerto-planning-[a-zA-Z0-9-]+$/u.test(args[1]))throw new Error('Pass --container <task-owned concerto-planning-...>; initialized base schema required');
+const migration=readFileSync('supabase/migrations/20261202000200_concerto_agent_milestone_planning.sql','utf8');
+const fixture=readFileSync('tests/sql/concerto-planning.sql','utf8').replace(/^\\set.*$/gmu,'').replace(/^begin;$/mu,'').replace(/^rollback;$/mu,'');
+const agentProbe=readFileSync('tests/sql/concerto-agent-planning.sql','utf8');
+const sql=`\\set ON_ERROR_STOP on\nbegin;\n${migration}\n${fixture}\n${agentProbe}`;
+const result=spawnSync('docker',['exec','-i',args[1],'psql','-U','postgres','-d','postgres'],{input:sql,stdio:['pipe','inherit','inherit'],timeout:30000});
+if(result.error)throw result.error;process.exitCode=result.status??1;

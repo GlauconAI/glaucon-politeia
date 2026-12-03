@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
+import { localPlanningPreviewEnabled } from "@/lib/observatory/local-planning-preview";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { PromptCaptureProvider } from "@/components/prompts/PromptCaptureProvider";
@@ -39,6 +40,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
     }
   }
   const userAccess = await getUserAccess();
+  const CaptureProvider = localPlanningPreviewEnabled(process.env) ? Fragment : PromptCaptureProvider;
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -46,14 +48,14 @@ export default async function RootLayout({ children }: RootLayoutProps) {
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body>
-        <PromptCaptureProvider>
+        <CaptureProvider>
           <AppShell
             canPublish={userAccess.canPublish}
             userEmail={userAccess.email}
           >
             {children}
           </AppShell>
-        </PromptCaptureProvider>
+        </CaptureProvider>
       </body>
     </html>
   );

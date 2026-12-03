@@ -1,3 +1,5 @@
+import Link from "next/link";
+import {MilestonePlanSchema} from "@/lib/observatory/concerto-planning";
 import { randomUUID } from "node:crypto";
 
 import { redirect } from "next/navigation";
@@ -122,6 +124,14 @@ export default async function WorkTrackerPage({
     (version) => version.id === requestedVersion && version.project_key === initialProjectKey,
   ) ? requestedVersion! : "all";
   const initialView = searchValue(params, "view") === "completed" ? "completed" : "active";
+  const requestedMilestone=searchValue(params,"milestone");
+  let milestonePlans:{projectKey:string;milestoneRef:string;title:string;itemIds:string[]}[]=[];
+  try{
+    const client=await createSupabaseServerClient();
+    const result=await client.from("concerto_milestone_plans").select("plan");
+    if(result.error)throw new Error("Planning unavailable");
+    milestonePlans=(result.data??[]).map(row=>{const plan=MilestonePlanSchema.parse(row.plan);return {projectKey:plan.projectKey,milestoneRef:plan.milestoneRef,title:plan.title,itemIds:plan.tasks.map(t=>t.itemId)};});
+  }catch{/* Existing Work Items remain usable if planning is temporarily unavailable. */}
 
   return (
     <section className="observatory-page work-tracker-page">
@@ -129,6 +139,7 @@ export default async function WorkTrackerPage({
         <div>
           <p className="eyebrow shell-path">402v /work-tracker</p>
           <h1>Concerto</h1>
+          <Link href="/work-tracker/planning">全景规划</Link>
           <p className="concerto-product-subtitle">Work Tracker</p>
           <p className="concerto-product-slogan">Where work and minds move in concert.</p>
         </div>
@@ -156,6 +167,8 @@ export default async function WorkTrackerPage({
           initialView={initialView}
           versions={versions}
           urlProjectKey={requestedProject}
+          initialMilestoneRef={requestedMilestone}
+          milestonePlans={milestonePlans}
         />
       </div>
     </section>

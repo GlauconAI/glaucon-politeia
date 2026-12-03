@@ -7006,3 +7006,55 @@ body {
     justify-content: flex-start;
   }
 }
+
+/* Concerto milestone planning: read-only derived task graph. */
+.milestone-planner { width:100%; max-width:none; margin:32px auto; min-width:0; font-size:15px; line-height:1.8; }
+.milestone-planner p { margin:12px 0; }
+.milestone-planner > p { color:var(--muted,#a9b9cc); margin:12px 0 28px; }
+.milestone-heading { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+.milestone-tabs { display:flex; flex-wrap:wrap; gap:14px; margin:28px 0 32px; }
+.milestone-tabs button { text-align:left; min-height:34px; max-width:100%; line-height:1.5; font-size:14px; }
+.milestone-tabs button,.milestone-planner button { cursor:pointer; padding:7px 12px; border:1px solid var(--border,#344155); border-radius:8px; background:var(--surface,#172337); color:inherit; }
+.milestone-tabs button[aria-pressed=true] { border-color:#60a5fa; color:#60a5fa; }
+.milestone-summary { padding:28px; border:1px solid var(--border,#344155); border-radius:14px; margin:24px 0; min-width:0; }
+.milestone-meta { font-size:14px; line-height:2; color:var(--muted,#b5c7dd); padding:16px 0; border-top:1px solid var(--border,#344155); border-bottom:1px solid var(--border,#344155); }
+.milestone-flow { min-width:0; margin:28px 0; }
+.milestone-canvas { height:930px; width:100%; border:1px solid #334155; border-radius:12px; overflow:hidden; background:#101827; }
+.milestone-node { width:212px; height:92px; padding:8px 12px; border:1px solid #47566e; border-left:4px solid; border-radius:10px; background:#172337; color:#edf3fc; font-size:12px; box-sizing:border-box; box-shadow:0 4px 14px #0002; }
+.milestone-node strong { display:block; font-size:14px; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; margin-bottom:4px; }
+.milestone-node div { color:#a9b9cc; margin-bottom:3px; }
+.milestone-node.is-selected { outline:2px solid #60a5fa; outline-offset:2px; }
+.milestone-flow-hint { font-size:14px; color:var(--muted,#a9b9cc); line-height:1.85; margin:16px 0; }
+.milestone-task-detail { margin-top:24px; padding:24px; border:1px solid #4d78a9; border-radius:10px; }
+.milestone-task-detail>button { float:right; }
+.milestone-editor { margin-top:24px; padding:20px; border:1px solid var(--border,#344155); border-radius:14px; display:grid; gap:14px; }
+.milestone-editor>label { display:grid; gap:6px; }
+.milestone-editor :is(input:not([type=checkbox]),select,textarea) { width:100%; padding:9px; border:1px solid var(--border,#40516b); border-radius:6px; background:var(--background,#101827); color:inherit; }
+.milestone-editor fieldset { border:1px solid var(--border,#40516b); border-radius:8px; padding:12px; min-width:0; }
+.milestone-editor fieldset label { display:block; margin:8px 0; }
+.milestone-demo-notice { padding:20px 24px; font-size:14px; line-height:1.9; border:1px solid #987536; border-radius:10px; background:#79601a16; margin-bottom:28px; }
+.milestone-demo-notice p { margin:10px 0; }
+@media(max-width:600px){ .milestone-summary,.milestone-editor { padding:18px; } .milestone-canvas { height:750px; } .milestone-tabs { gap:12px; } .milestone-demo-notice { padding:18px; } }
+.milestone-canvas .react-flow { color-scheme:dark; }
+.milestone-planner .react-flow__controls button { width:32px; height:32px; padding:7px; border-radius:0; display:flex; align-items:center; justify-content:center; }
+.milestone-planner .react-flow__controls button svg { width:16px; height:16px; max-width:16px; max-height:16px; flex-shrink:0; }
+.milestone-heading h1 { font-size:30px; font-weight:650; line-height:1.3; margin:8px 0; }
+.milestone-summary>h2 { font-size:24px; font-weight:600; line-height:1.5; margin:0 0 18px; }
+
+/* Business swimlanes are a read-only presentation; task contracts remain unchanged. */
+.milestone-lane-tabs { display:flex; flex-wrap:wrap; gap:14px; margin:24px 0; padding:14px; border:1px solid var(--border,#344155); border-radius:12px; }
+.milestone-lane-tabs button { padding:7px 12px; min-height:34px; font-size:13px; line-height:1.6; border:1px solid #475569; border-radius:8px; background:transparent; cursor:pointer; }
+.milestone-lane-tabs button[aria-pressed="true"] { background:#1e3a5f; color:#eff6ff; border-color:#60a5fa; }
+.milestone-lane-band { width:100%; height:100%; box-sizing:border-box; background:#18293b60; border:1px solid #42556b; border-radius:10px; pointer-events:none; }
+.milestone-lane-band strong { display:inline-block; padding:12px 18px; color:#dbeafe; font-size:16px; }
+.milestone-lane-band span { color:#b5c7dd; font-size:13px; }
+.milestone-cross-toggle { display:flex; align-items:center; gap:10px; font-size:14px; margin:20px 0 24px; }
+.milestone-cross-toggle input { width:16px; height:16px; flex-shrink:0; }
+.milestone-node strong { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.25; }
+.milestone-node { line-height:1.35; }
+.milestone-node .milestone-node-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0; }
+.milestone-external { display:block; font-size:11px; line-height:1.2; color:#fbbf24; margin-top:2px; }
+@media(max-width:600px){ .milestone-lane-tabs { padding:12px; gap:10px; } .milestone-summary>h2 { font-size:22px; } }
+
+.main-content.archive-main:has(.milestone-planner) { width:calc(100% - 48px); max-width:none; }
+@media(max-width:600px){.main-content.archive-main:has(.milestone-planner){width:calc(100% - 20px);}}

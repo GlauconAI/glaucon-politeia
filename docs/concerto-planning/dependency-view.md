@@ -1,0 +1,13 @@
+# Read-only dependency view
+
+The graph groups task identities into business swimlanes. This is presentation only: membership, executor, original predecessors and authoritative Work Item states are not rewritten. Unknown task types remain in an explicit “其他任务” lane. Task-code identity takes priority over incidental words in a description (for example a Help task mentioning tutorials stays in shared capabilities).
+
+For a valid DAG, transitive reduction removes an arrow only if a path through another predecessor already expresses the same prerequisite. All-pairs reachability is preserved. This does not establish that every remaining business dependency is appropriate; semantic dependency changes require the project planning contract.
+
+Each lane uses Dagre with same-lane ancestry constraints to preserve order even when a dependency path leaves and later re-enters the lane. Those constraints position cards only and never introduce shortcut arrows. Horizontal positions across different lanes do not imply a common timeline. Within a lane, independent branches stay on separate rows, without inventing an execution order. Same-agent or shared-resource constraints still apply. Cross-lane prerequisites remain available in task details and on-card badges; they are hidden by default and can be displayed as dashed arrows. Selecting a task in the all-lanes view also reveals its incident cross-lane relationships. Filtering to one lane keeps external prerequisites in its detail panel rather than manufacturing duplicate task nodes.
+
+The initial viewport is 78% zoom, not fit-to-all. Zoom buttons, panning and explicit Fit View remain available; wheel, pinch and double-click zoom stay disabled. Work Item links use the existing task detail route. Details show reduced direct prerequisites first, with all original predecessors available in an expandable section.
+
+Verification covers branches/joins, immutable original task contracts, cross-lane preservation, error rejection, code-based classification and all-pairs reachability over deterministic DAGs. Browser acceptance separately checks actual multi-lane data, readable initial text, filtering, cross-lane toggle, details, zoom controls and mobile page bounds.
+
+Production entry: Work Items Project / product-version / Milestone filters link to `/work-tracker/planning` with query context; return preserves selection and active/completed view. Plans remain Agent-maintained and read-only to humans. Missing saved planning is shown explicitly, never fabricated from sample data. Edge routes avoid card interiors and use direct horizontal paths where clear. Canvas is930px desktop/750px mobile, responsive width without a page cap.
