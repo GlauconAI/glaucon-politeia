@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import {resolveMilestoneRef,milestoneOptions} from "@/lib/observatory/milestone-organization";
 import { useActionState, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import {
@@ -70,7 +71,7 @@ type WorkTrackerBoardProps = {
   navigationBase?: string;
   planningHrefBase?: string;
   initialMilestoneRef?: string;
-  milestonePlans?: {projectKey:string;milestoneRef:string;title:string;itemIds:string[]}[];
+  milestonePlans?: {projectKey:string;milestoneRef:string;title:string;itemIds:string[];goal?:string;acceptanceCriteria?:string;ownerAgentId?:string}[];
 };
 
 const stateLabels: Record<ObservatoryWorkItemState, string> = {
@@ -163,8 +164,7 @@ export function WorkTrackerBoard({
     );
     const versionItems=projectVersionId === "all" ? projectItems : projectItems.filter(item=>item.project_version_id===projectVersionId);
     if(milestoneRef==="all")return versionItems;
-    const plan=milestonePlans.find(p=>p.projectKey===projectKey&&p.milestoneRef===milestoneRef);
-    return versionItems.filter(item=>plan?plan.itemIds.includes(item.id):item.milestone_ref===milestoneRef);
+    return versionItems.filter(item=>{const ref=resolveMilestoneRef(item,projectKey,milestonePlans);return milestoneRef==="unassigned"?!ref:ref===milestoneRef;});
   }, [projectKey, projectVersionId, projects, state,milestoneRef,milestonePlans]);
 
   const versionsById = useMemo(
@@ -375,7 +375,8 @@ export function WorkTrackerBoard({
           {dueLabel ? (
             <span className="work-tracker-due-badge">{dueLabel}</span>
           ) : null}
-          {projectVersion ? (
+          <span className="work-tracker-milestone-badge">Milestone · {resolveMilestoneRef(item,item.project_key??resolveWorkItemProject(item,projects??[])?.projectKey??'',milestonePlans)??'未分配'}</span>
+          {projectVersion && !projectVersion.is_backlog ? (
             <span
               className={`work-tracker-version-badge work-tracker-version-${projectVersion.status}`}
               title={`${projectVersion.is_backlog ? "待规划" : projectVersion.version_label} · ${PROJECT_VERSION_STATUS_LABELS[projectVersion.status]}`}
@@ -386,7 +387,7 @@ export function WorkTrackerBoard({
               })}
             </span>
           ) : null}
-          {projectVersion ? (
+          {projectVersion && !projectVersion.is_backlog ? (
             <span className={`work-tracker-binding-badge work-tracker-binding-${item.version_binding_kind ?? "optional"}`}>
               {item.version_binding_kind === "required" ? "Required scope" : "Optional scope"}
             </span>
@@ -438,39 +439,25 @@ export function WorkTrackerBoard({
               />
             </div>
           ) : null}
-          {projectKey !== "all" ? (
-            <div
-              className="work-tracker-filter work-tracker-version-filter"
-              style={{ flex: "0 1 220px" }}
-            >
-              <ProjectVersionPicker
-                id="work-tracker-version-filter"
-                name="versionFilter"
-                versions={versions}
-                projectKey={projectKey}
-                value={projectVersionId}
-                onChange={setProjectVersionId}
-                allowAll
-              />
-            </div>
-          ) : null}
         </div>
         {projectKey!=="all" ? <div className="work-tracker-filter">
           <label htmlFor="work-tracker-milestone-filter">Milestone</label>
-          <select id="work-tracker-milestone-filter" value={milestoneRef} onChange={event=>setMilestoneRef(event.target.value)}>
+          <select id="work-tracker-milestone-filter" value={milestoneRef} onChange={event=>{setMilestoneRef(event.target.value);setProjectVersionId("all");}}>
             <option value="all">全部 Milestone</option>
-            {Array.from(new Map([
-              ...milestonePlans.filter(p=>p.projectKey===projectKey).map(p=>[p.milestoneRef,p.title] as const),
-              ...(state.status==="ready"?state.items.filter(i=>resolveWorkItemProject(i,projects??[])?.projectKey===projectKey&&i.milestone_ref).map(i=>[i.milestone_ref!,i.milestone_ref!] as const):[]),
-            ].reverse()).entries()).sort(([a],[b])=>a.localeCompare(b)).map(([ref,title])=><option key={ref} value={ref}>{title===ref?ref:`${ref} · ${title}`}</option>)}
+            <option value="unassigned">未分配 Milestone</option>
+            {milestoneOptions(projectKey,state.items.filter(i=>resolveWorkItemProject(i,projects??[])?.projectKey===projectKey),milestonePlans).map(({ref,title})=><option key={ref} value={ref}>{title===ref?ref:`${ref} · ${title}`}</option>)}
           </select>
-          <Link href={planningHrefBase+buildWorkTrackerHref({projectKey,projectVersionId,milestoneRef,view}).replace("/work-tracker","")}>全景规划</Link>
+          {milestoneRef!=="unassigned"?<Link href={planningHrefBase+buildWorkTrackerHref({projectKey,milestoneRef,view}).replace("/work-tracker","")}>全景规划</Link>:<span>由 Agent 将任务纳入阶段规划</span>}
+          <details open={projectVersionId!=="all"} className="work-tracker-release-filter"><summary>交付版本（可选）</summary>
+            <ProjectVersionPicker id="work-tracker-version-filter" name="versionFilter" versions={versions.filter(v=>milestoneRef==="all"||milestoneRef==="unassigned"||v.milestone_ref===milestoneRef||state.items.some(i=>i.project_version_id===v.id&&resolveMilestoneRef(i,projectKey,milestonePlans)===milestoneRef))} projectKey={projectKey} value={projectVersionId} onChange={setProjectVersionId} label="交付版本" allowAll/>
+          </details>
         </div>:null}
         <span className="work-tracker-item-count">
           {filteredItems.length} of {state.items.length} items
         </span>
       </div>
 
+      {milestonePlans.filter(p=>p.projectKey===projectKey&&p.milestoneRef===milestoneRef&&p.goal).map(p=><section className="milestone-summary" key={p.milestoneRef}><h2>{p.title}</h2><p>{p.goal}</p><p>整体验收：{p.acceptanceCriteria}</p><p>阶段负责人：{p.ownerAgentId}</p></section>)}
       <div className="work-tracker-view-tabs" aria-label="Concerto views">
         <button
           type="button"

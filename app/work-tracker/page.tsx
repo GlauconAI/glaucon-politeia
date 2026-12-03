@@ -36,7 +36,7 @@ async function loadWorkTrackerState(): Promise<WorkTrackerBoardState> {
     ]);
     return {
       status: "ready",
-      items,
+      items: items.map(item=>({...item,project_key:item.project_key??versions.find(v=>v.id===item.project_version_id)?.project_key??null})),
       activeClaims,
       versions,
       evaluatedAt: new Date().toISOString(),
@@ -125,12 +125,12 @@ export default async function WorkTrackerPage({
   ) ? requestedVersion! : "all";
   const initialView = searchValue(params, "view") === "completed" ? "completed" : "active";
   const requestedMilestone=searchValue(params,"milestone");
-  let milestonePlans:{projectKey:string;milestoneRef:string;title:string;itemIds:string[]}[]=[];
+  let milestonePlans:{projectKey:string;milestoneRef:string;title:string;itemIds:string[];goal?:string;acceptanceCriteria?:string;ownerAgentId?:string}[]=[];
   try{
     const client=await createSupabaseServerClient();
     const result=await client.from("concerto_milestone_plans").select("plan");
     if(result.error)throw new Error("Planning unavailable");
-    milestonePlans=(result.data??[]).map(row=>{const plan=MilestonePlanSchema.parse(row.plan);return {projectKey:plan.projectKey,milestoneRef:plan.milestoneRef,title:plan.title,itemIds:plan.tasks.map(t=>t.itemId)};});
+    milestonePlans=(result.data??[]).map(row=>{const plan=MilestonePlanSchema.parse(row.plan);return {projectKey:plan.projectKey,milestoneRef:plan.milestoneRef,title:plan.title,goal:plan.goal,acceptanceCriteria:plan.acceptanceCriteria,ownerAgentId:plan.ownerAgentId,itemIds:plan.tasks.map(t=>t.itemId)};});
   }catch{/* Existing Work Items remain usable if planning is temporarily unavailable. */}
 
   return (

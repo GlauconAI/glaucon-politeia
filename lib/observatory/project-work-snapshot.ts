@@ -49,3 +49,16 @@ export function validateProjectWorkSnapshot(
   }
   return snapshot;
 }
+
+// Opt-in contract. The original strict v1 remains unchanged for deployed readers.
+const MilestoneSnapshot=Snapshot.extend({
+ schema_version:z.literal('concerto-milestone-work-snapshot-v1'),
+ items:z.array(WorkItem.extend({milestone_ref:z.string().min(1).nullable()})),
+});
+export type MilestoneWorkSnapshot=z.infer<typeof MilestoneSnapshot>;
+export function validateMilestoneWorkSnapshot(value:unknown,projectKey:string):MilestoneWorkSnapshot{
+ const parsed=MilestoneSnapshot.parse(value);
+ // Reuse v1's scope, cardinality and duplicate checks without weakening its schema.
+ validateProjectWorkSnapshot({...parsed,schema_version:'concerto-project-work-snapshot-v1',items:parsed.items.map(({milestone_ref,...item})=>{void milestone_ref;return item;})},projectKey);
+ return parsed;
+}

@@ -115,3 +115,12 @@ describe("Concerto Project Work snapshot", () => {
     expect(read).toHaveBeenCalledTimes(2);
   });
 });
+
+it('opts into canonical milestone membership without changing the strict deployed snapshot',async()=>{
+ const enriched={...snapshot,schema_version:'concerto-milestone-work-snapshot-v1',items:[{...item,milestone_ref:'M4'}]};
+ const read=vi.fn().mockResolvedValue(snapshot),readMilestone=vi.fn().mockResolvedValue(enriched);
+ const GET=createProjectWorkSnapshotHandler({keyConfiguration:()=>keys,projects:async()=>({projects:[{projectKey,title:'Asgard',owner:'socrates',status:'active'}],agentIds:['socrates']}),repository:()=>({read,readMilestone})});
+ const response=await GET(new Request('https://example.test/api/concerto/project-work-snapshot?projectKey='+encodeURIComponent(projectKey)+'&schemaVersion=milestone',{headers:{authorization:'Bearer '+token}}));
+ expect(response.status).toBe(200);expect((await response.json()).items[0].milestone_ref).toBe('M4');expect(read).not.toHaveBeenCalled();
+ expect(()=>validateProjectWorkSnapshot(enriched,projectKey)).toThrow();
+});

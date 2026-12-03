@@ -117,7 +117,7 @@ export function QuickCapture({
               value={projectRef}
               onChange={(nextProjectRef) => {
                 setProjectRef(nextProjectRef);
-                setProjectVersionId("");
+                setProjectVersionId(versions.find(version=>version.project_key===nextProjectRef&&version.is_backlog)?.id??"");
                 const project = projects.find(
                   (candidate) => candidate.projectKey === nextProjectRef,
                 );

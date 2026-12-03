@@ -23,3 +23,13 @@ it('preserves version and view on the contextual Work Items link',()=>{
  render(<MilestonePlanner items={items} plans={[{plan,version:1}]} backHref="/work-tracker?project=shared%2Fdemo&version=v1&milestone=M4&view=completed"/>);
  expect(screen.getByRole('link',{name:'在 Work Items 中查看任务'})).toHaveAttribute('href','/work-tracker?project=shared%2Fdemo&version=v1&milestone=M4&view=completed');
 });
+
+it('shows all explicitly associated releases and keeps task completion distinct from milestone acceptance',()=>{
+ render(<MilestonePlanner items={items} plans={[{plan,version:1}]} deliveryVersions={[
+ {id:'v1',project_key:'shared/demo',milestone_ref:'M4',is_backlog:false,version_label:'0.6.1',status:'released'},
+ {id:'v2',project_key:'shared/demo',milestone_ref:'M4',is_backlog:false,version_label:'0.6.2',status:'planned'},
+ ]}/>);
+ expect(screen.getByText(/0.6.1/)).toBeInTheDocument();
+ expect(screen.getByText(/0.6.2/)).toBeInTheDocument();
+ expect(screen.getByText(/任务完成不等于 Milestone 整体验收通过/)).toBeInTheDocument();
+});
