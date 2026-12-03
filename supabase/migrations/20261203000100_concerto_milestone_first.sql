@@ -59,6 +59,9 @@ begin
  if exists(select 1 from jsonb_array_elements(p_plan->'tasks') t where jsonb_typeof(t->'itemId') is distinct from 'string' or (t->>'itemId') !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$') then raise exception 'INVALID_TASK'; end if;
  select coalesce(array_agg((t->>'itemId')::uuid),array[]::uuid[]) into task_ids from jsonb_array_elements(p_plan->'tasks') t;
  if cardinality(task_ids)<>(select count(distinct x) from unnest(task_ids) x) then raise exception 'DUPLICATE_TASK'; end if;
+ -- Acquire normal DML table intent before row locks. Execution binding takes
+ -- SHARE ROW EXCLUSIVE before its row locks; acquiring this later can deadlock.
+ lock table public.observatory_work_items in row exclusive mode;
  perform 1 from public.observatory_work_items i where i.id=any(task_ids) or i.id in (
  select (t->>'itemId')::uuid from public.concerto_milestone_plans p cross join lateral jsonb_array_elements(p.plan->'tasks') t where p.project_key=project and p.milestone_ref=milestone
  ) order by i.id for update;
@@ -257,5 +260,35 @@ begin
   return operation_result;
 end;
 $$;
+
+-- Opt-in milestone snapshot; preserve the original v1 proof consumed by binding.
+-- STABLE keeps the nested v1 read and canonical memberships in one statement snapshot.
+create function public.read_concerto_milestone_work_snapshot(p_project_key text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = pg_catalog
+as $$
+ select case when auth.role() is distinct from 'service_role'
+   or p_project_key is null
+   or p_project_key !~ '^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$'
+ then null else (
+  with base as materialized (
+   select public.read_observatory_project_work_snapshot(p_project_key) snapshot
+  ), enriched as (
+   select coalesce(jsonb_agg(e.item || jsonb_build_object('milestone_ref',w.milestone_ref)
+     order by e.item->>'id'),'[]'::jsonb) items
+   from base cross join lateral jsonb_array_elements(base.snapshot->'items') e(item)
+   join public.observatory_work_items w on w.id::text=e.item->>'id'
+     and coalesce(w.project_key,w.project_ref)=p_project_key
+  ) select base.snapshot || jsonb_build_object(
+    'schema_version','concerto-milestone-work-snapshot-v1','items',enriched.items)
+  from base cross join enriched
+ ) end;
+$$;
+revoke all on function public.read_concerto_milestone_work_snapshot(text)
+from public,anon,authenticated,service_role;
+grant execute on function public.read_concerto_milestone_work_snapshot(text) to service_role;
 
 commit;

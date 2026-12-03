@@ -26,5 +26,10 @@ describe('additive milestone-first SQL contract', () => {
   expect(sql).toContain('if p_project_version_id is null then');
   expect(sql).toContain("p_version_binding_kind is distinct from 'optional'");
   expect(sql).toContain("'observatory_project_backlog_required'");
+  expect(sql).toContain('lock table public.observatory_work_items in row exclusive mode');
+  expect(sql.indexOf('lock table public.observatory_work_items in row exclusive mode')).toBeLessThan(sql.indexOf('order by i.id for update'));
+  expect(sql).toContain('create function public.read_concerto_milestone_work_snapshot');
+  expect(sql).toContain("'concerto-milestone-work-snapshot-v1'");
+  expect(sql).toContain("'milestone_ref',w.milestone_ref");
  });
 });

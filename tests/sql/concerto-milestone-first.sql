@@ -138,4 +138,33 @@ do $$declare p jsonb:='{"projectKey":"shared/demo","milestoneRef":"M1","title":"
  if (select plan->>'acceptanceEvidenceRef' from public.concerto_milestone_plans where project_key='shared/demo' and milestone_ref='M1')<>'docs/acceptance/M1.md' then raise exception 'ACCEPTANCE_EVIDENCE_MISSING'; end if;
 end $$;
 reset role;
+-- New opt-in snapshot preserves bind_execution's exact original revision proof.
+select set_config('request.jwt.claim.role','service_role',true);
+set local role service_role;
+do $$declare base jsonb; snap jsonb;begin
+ base:=public.read_observatory_project_work_snapshot('shared/demo');
+ snap:=public.read_concerto_milestone_work_snapshot('shared/demo');
+ if snap->>'schema_version'<>'concerto-milestone-work-snapshot-v1' or base->>'schema_version'<>'concerto-project-work-snapshot-v1' then raise exception 'SNAPSHOT_SCHEMA_MUTATED'; end if;
+ if snap->>'snapshot_revision' is distinct from base->>'snapshot_revision' then raise exception 'BIND_EXECUTION_PROOF_BROKEN'; end if;
+ if (snap-'items'-'schema_version') is distinct from (base-'items'-'schema_version') then raise exception 'SNAPSHOT_METADATA_MUTATED'; end if;
+ if exists(select 1 from jsonb_array_elements(base->'items') i where i ? 'milestone_ref') then raise exception 'LEGACY_SCHEMA_CHANGED'; end if;
+ if jsonb_array_length(snap->'items')<>4 then raise exception 'SNAPSHOT_SCOPE_INVALID'; end if;
+ if not exists(select 1 from jsonb_array_elements(snap->'items') i where i->>'id'='11111111-1111-4111-8111-111111111111' and i->>'milestone_ref'='M2') then raise exception 'CANONICAL_MEMBERSHIP_NOT_READ'; end if;
+ if not exists(select 1 from jsonb_array_elements(snap->'items') i where i->>'id'='22222222-2222-4222-8222-222222222222' and i->>'milestone_ref'='M1') then raise exception 'PLAN_MEMBERSHIP_MISSING'; end if;
+ if not exists(select 1 from jsonb_array_elements(snap->'items') i where i->>'project_version_id'='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee' and i ? 'milestone_ref' and i->>'milestone_ref' is null) then raise exception 'VERSIONLESS_NULL_MEMBERSHIP_MISSING'; end if;
+ if public.read_concerto_milestone_work_snapshot(null) is not null or public.read_concerto_milestone_work_snapshot('bad key') is not null then raise exception 'INVALID_SNAPSHOT_SCOPE_ACCEPTED'; end if;
+ if jsonb_array_length(public.read_concerto_milestone_work_snapshot('shared/absent')->'items')<>0 then raise exception 'EMPTY_SNAPSHOT_SCOPE_INVALID'; end if;
+end $$;
+reset role;
+select set_config('request.jwt.claim.role','authenticated',true);
+set local role authenticated;
+do $$begin
+ begin perform public.read_concerto_milestone_work_snapshot('shared/demo');raise exception 'SNAPSHOT_RPC_PUBLIC';exception when insufficient_privilege then null;end;
+end $$;
+reset role;
+do $$begin
+ if has_function_privilege('anon','public.read_concerto_milestone_work_snapshot(text)','execute') or has_function_privilege('authenticated','public.read_concerto_milestone_work_snapshot(text)','execute') then raise exception 'SNAPSHOT_RPC_GRANTS_INVALID'; end if;
+ if not has_function_privilege('service_role','public.read_concerto_milestone_work_snapshot(text)','execute') then raise exception 'SNAPSHOT_RPC_SERVICE_GRANT_MISSING'; end if;
+ if public.read_concerto_milestone_work_snapshot('shared/demo') is not null then raise exception 'SNAPSHOT_RUNTIME_ROLE_UNCHECKED'; end if;
+end $$;
 rollback;
