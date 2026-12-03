@@ -7058,3 +7058,11 @@ body {
 
 .main-content.archive-main:has(.milestone-planner) { width:calc(100% - 48px); max-width:none; }
 @media(max-width:600px){.main-content.archive-main:has(.milestone-planner){width:calc(100% - 20px);}}
+
+/* Milestone is primary; release filtering is secondary and stays compact. */
+.work-tracker-filter:has(#work-tracker-milestone-filter) { display:flex; flex-wrap:wrap; align-items:center; gap:12px; min-width:0; }
+#work-tracker-milestone-filter { max-width:100%; min-height:36px; }
+.work-tracker-release-filter { font-size:13px; min-width:0; }
+.work-tracker-release-filter summary { cursor:pointer; color:var(--muted); }
+.work-tracker-release-filter .work-tracker-version-picker { margin-top:8px; }
+.work-tracker-milestone-badge { border:1px solid var(--border); border-radius:5px; padding:2px 6px; font-size:11px; }

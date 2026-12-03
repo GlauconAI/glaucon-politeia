@@ -41,12 +41,12 @@ export const AgentWorkItemCreateSchema = z.strictObject({
   title: z.string().trim().min(1).max(200),
   description: z.string().trim().max(4_000).default(""),
   projectRef: ProjectRefSchema,
-  projectVersionId: z.uuid(),
+  projectVersionId: z.uuid().nullable().default(null),
   versionBindingKind: z
     .enum(OBSERVATORY_VERSION_BINDING_KINDS)
     .default("optional"),
   idempotencyKey: IdempotencyKeySchema,
-});
+}).refine(value=>value.versionBindingKind!=="required"||value.projectVersionId!==null,{message:"Required release scope needs a target version",path:["projectVersionId"]});
 
 const UpdateMutationSchema = z.strictObject({
   action: z.literal("update"),

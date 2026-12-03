@@ -10,6 +10,7 @@ type ProjectVersionPickerProps = {
   name?: string;
   required?: boolean;
   allowAll?: boolean;
+  label?: string;
 };
 
 export function ProjectVersionPicker({
@@ -21,6 +22,7 @@ export function ProjectVersionPicker({
   name = "projectVersionId",
   required = false,
   allowAll = false,
+  label = "Project Version",
 }: ProjectVersionPickerProps) {
   const closedBindingStatuses = new Set(["released", "archived", "cancelled"]);
   const available = versions.filter(
@@ -29,7 +31,7 @@ export function ProjectVersionPicker({
   const selectedAvailable = available.some((version) => version.id === value);
   return (
     <label className="observatory-field work-tracker-version-picker" htmlFor={id}>
-      <span>Project Version</span>
+      <span>{label}</span>
       <select
         id={id}
         name={name}

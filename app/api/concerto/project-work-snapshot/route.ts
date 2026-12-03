@@ -16,7 +16,7 @@ const PROJECT_KEY = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 export interface SnapshotRouteDependencies {
   keyConfiguration(): string | undefined;
   projects: typeof defaultAgentWorkItemApiDependencies.projects;
-  repository(): ReturnType<typeof createProjectWorkSnapshotRepository>;
+  repository(): Pick<ReturnType<typeof createProjectWorkSnapshotRepository>,"read"> & Partial<Pick<ReturnType<typeof createProjectWorkSnapshotRepository>,"readMilestone">>;
 }
 
 export const defaultSnapshotRouteDependencies: SnapshotRouteDependencies = {
@@ -56,8 +56,9 @@ export function createProjectWorkSnapshotHandler(
     }
     const url = new URL(request.url);
     const projectKey = url.searchParams.get("projectKey");
+    const schemaVersion=url.searchParams.get("schemaVersion");
     const expectedRevision = url.searchParams.get("expectedRevision");
-    if (!projectKey || !PROJECT_KEY.test(projectKey) ||
+    if ((schemaVersion!==null&&schemaVersion!=="milestone") || !projectKey || !PROJECT_KEY.test(projectKey) ||
         (expectedRevision !== null && !/^[a-f0-9]{32}$/u.test(expectedRevision))) {
       return jsonResponse({ error: "INVALID_REQUEST" }, 400);
     }
@@ -67,7 +68,9 @@ export function createProjectWorkSnapshotHandler(
       if (!project || normalizeRegistryOwnerAgentId(project.owner) !== agentId) {
         return jsonResponse({ error: "FORBIDDEN" }, 403);
       }
-      const snapshot = await dependencies.repository().read(projectKey);
+      const repository=dependencies.repository();
+      if(schemaVersion==="milestone"&&!repository.readMilestone)throw new Error("UNAVAILABLE");
+      const snapshot = schemaVersion==="milestone" ? await repository.readMilestone!(projectKey) : await repository.read(projectKey);
       if (expectedRevision !== null &&
           snapshot.snapshot_revision !== expectedRevision) {
         return jsonResponse({ error: "SNAPSHOT_DRIFT" }, 409);

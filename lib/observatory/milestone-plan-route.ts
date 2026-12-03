@@ -28,7 +28,7 @@ export function createMilestonePlanHandlers(dependencies:MilestonePlanDependenci
   if(e instanceof AgentClaimAuthError)return jsonResponse({error:e.code==='UNAUTHORIZED'?'UNAUTHORIZED':'UNAVAILABLE'},e.code==='UNAUTHORIZED'?401:503);
   const message=e instanceof Error?e.message:'';
   if(message==='FORBIDDEN')return jsonResponse({error:'FORBIDDEN'},403);
-  if(['VERSION_CONFLICT','TASK_ACTIVE','TASK_ALREADY_PLANNED','MILESTONE_BINDING_CONFLICT'].includes(message))return jsonResponse({error:message},409);
+  if(['VERSION_CONFLICT','TASK_ACTIVE','TASK_ALREADY_PLANNED','MILESTONE_BINDING_CONFLICT','VERSION_MILESTONE_CONFLICT','MILESTONE_ACCEPTANCE_REQUIRED','MILESTONE_TASKS_INCOMPLETE'].includes(message))return jsonResponse({error:message},409);
   return jsonResponse({error:'UNAVAILABLE'},503);
  }
  return {

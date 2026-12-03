@@ -11,6 +11,8 @@ const token = "owner-supplied-token";
 
 test("registers the exact Concerto V1 tool inventory", () => {
   assert.deepEqual(CONCERTO_TOOL_NAMES, [
+    "concerto_list_milestone_plans",
+    "concerto_save_milestone_plan",
     "concerto_get_project_association_snapshot",
     "concerto_associate_project",
     "concerto_get_operation",
@@ -159,4 +161,21 @@ test("native credential is read only during execution and refreshed for every ca
   assert.equal(reads, 3); assert.equal(calls.length, 2);
   assert.equal(calls[0].token, "main-current-token-value");
   assert.equal(calls[1].token, "main-refreshed-token-value");
+});
+
+test('offers typed owner planning without caller identity or required release number',async()=>{
+ const requests=[];
+ const tools=createConcertoTools({baseUrl:'https://402v.com',tokenForAgent:()=>token,request:async r=>{requests.push(r);return {version:1};}}).forContext({agentId:'main'});
+ const read=tools.find(t=>t.name==='concerto_list_milestone_plans');
+ const save=tools.find(t=>t.name==='concerto_save_milestone_plan');
+ assert.ok(read);assert.ok(save);
+ await read.execute('read',{project_key:'shared/demo'});
+ const plan={projectKey:'shared/demo',milestoneRef:'M5',title:'Goal',goal:'Useful',acceptanceCriteria:'Verify',ownerAgentId:'main',tasks:[]};
+ await save.execute('save',{plan,expected_version:0});
+ assert.equal(requests[0].path,'/api/concerto/milestone-plans');
+ assert.deepEqual(requests[1].body,{plan,expectedVersion:0});
+ assert.equal(requests[1].agentId,'main');
+ assert.equal(save.parameters.additionalProperties,false);
+ assert.equal(save.parameters.properties.plan.additionalProperties,false);
+ assert.equal(tools.find(t=>t.name==='concerto_create_work_item').parameters.required.includes('project_version_id'),false);
 });

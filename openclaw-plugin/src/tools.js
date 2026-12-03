@@ -24,7 +24,22 @@ const agentId = {
   pattern: "^[a-z][a-z0-9-]*$",
 };
 
+const milestonePlan=schema(['projectKey','milestoneRef','title','goal','acceptanceCriteria','ownerAgentId','tasks'],{
+ projectKey:{type:'string',minLength:3,maxLength:160},milestoneRef:{type:'string',minLength:1,maxLength:160},
+ title:{type:'string',minLength:1,maxLength:200},goal:{type:'string',minLength:1,maxLength:4000},
+ acceptanceCriteria:{type:'string',minLength:1,maxLength:4000},ownerAgentId:agentId,
+ status:{enum:['planned','active','review','done']},acceptanceEvidenceRef:{type:'string',minLength:1,maxLength:4000},
+ tasks:{type:'array',maxItems:200,items:schema(['itemId','reviewerAgentId','dependsOn'],{itemId:uuid,reviewerAgentId:agentId,dependsOn:{type:'array',maxItems:200,items:uuid}})},
+});
 export const CONCERTO_TOOL_DEFINITIONS = {
+  concerto_list_milestone_plans:{
+    label:'Read Concerto Milestone Plans',description:'Read owned Project milestone goals, task membership and dependencies. Does not dispatch or change tasks.',
+    parameters:schema(['project_key'],{project_key:{type:'string',minLength:3,maxLength:160}}),
+  },
+  concerto_save_milestone_plan:{
+    label:'Save Concerto Milestone Plan',description:'Current Project Owner only: save milestone goal, membership, dependencies and acceptance using its exact planning revision (0 for new). Does not authorize dispatch. Re-read after uncertain response; never blindly retry.',
+    parameters:schema(['plan','expected_version'],{plan:milestonePlan,expected_version:{type:'integer',minimum:0}}),
+  },
   concerto_get_project_association_snapshot: {
     label: "Get Complete Concerto Project Association Snapshot",
     description: "Read all Versions and Items for an approved historical/current Project pair in one revision. Current target Owner only; preserves original and effective keys.",
@@ -73,6 +88,7 @@ export const CONCERTO_TOOL_DEFINITIONS = {
     parameters: schema(["project_key"], {
       project_key: { type: "string", minLength: 3, maxLength: 160 },
       expected_revision: { type: "string", pattern: "^[a-f0-9]{32}$" },
+      include_milestone:{type:"boolean"},
     }),
   },
   concerto_list_work_items: {
@@ -93,7 +109,7 @@ export const CONCERTO_TOOL_DEFINITIONS = {
     label: "Create Concerto Work Item",
     description: "Create a Concerto Inbox Work Item assigned to the current Agent.",
     parameters: schema(
-      ["type", "title", "project_ref", "project_version_id", "version_binding_kind", "idempotency_key"],
+      ["type", "title", "project_ref", "idempotency_key"],
       {
         type: { enum: ["idea", "feature", "bug"] },
         title: { type: "string", minLength: 1, maxLength: 200 },
@@ -179,6 +195,8 @@ export const CONCERTO_TOOL_NAMES = Object.freeze(
 );
 
 function requestFor(name, params) {
+  if(name==='concerto_list_milestone_plans')return {method:'GET',path:'/api/concerto/milestone-plans',query:{projectKey:params.project_key}};
+  if(name==='concerto_save_milestone_plan')return {method:'POST',path:'/api/concerto/milestone-plans',body:{plan:params.plan,expectedVersion:params.expected_version}};
   if (name === "concerto_get_project_association_snapshot") return {
     method: "GET", path: "/api/concerto/project-associations/snapshot",
     query: { sourceProjectKey: params.source_project_key, targetProjectKey: params.target_project_key, expectedRevision: params.expected_revision },
@@ -193,7 +211,7 @@ function requestFor(name, params) {
   };
   if (name === "concerto_get_project_work_snapshot") return {
     method: "GET", path: "/api/concerto/project-work-snapshot",
-    query: { projectKey: params.project_key, expectedRevision: params.expected_revision },
+    query: { projectKey: params.project_key, expectedRevision: params.expected_revision,...(params.include_milestone?{schemaVersion:"milestone"}:{}) },
   };
   if (name === "concerto_bind_work_item_execution") return {
     method: "POST", path: `/api/concerto/work-items/${params.work_item_id}/execution-binding`,
@@ -229,8 +247,8 @@ function requestFor(name, params) {
         title: params.title,
         description: params.description ?? "",
         projectRef: params.project_ref,
-        projectVersionId: params.project_version_id,
-        versionBindingKind: params.version_binding_kind,
+        projectVersionId: params.project_version_id??null,
+        versionBindingKind: params.version_binding_kind??"optional",
         idempotencyKey: params.idempotency_key,
       },
     };

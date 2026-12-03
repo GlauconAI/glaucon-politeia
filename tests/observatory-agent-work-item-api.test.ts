@@ -109,3 +109,9 @@ describe("Concerto Agent Work Item API contract", () => {
     ).toBe(false);
   });
 });
+
+it("permits an unversioned task but not a required release scope without a target",()=>{
+ const input={type:"feature",title:"待分解任务",projectRef:"shared/demo",idempotencyKey:"unversioned"};
+ expect(AgentWorkItemCreateSchema.safeParse(input).success).toBe(true);
+ expect(AgentWorkItemCreateSchema.safeParse({...input,versionBindingKind:"required"}).success).toBe(false);
+});

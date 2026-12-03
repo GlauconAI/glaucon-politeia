@@ -330,3 +330,10 @@ describe("QuickCapture", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Capture cancelled.");
   });
 });
+
+it('defaults new tasks to no formal delivery target without asking for a release number',()=>{
+ const backlog={...versions[0],id:'99999999-9999-4999-8999-999999999999',is_backlog:true,version_label:'Backlog',title:'兼容容器',status:'planned' as const};
+ render(<QuickCapture projects={projects} agentIds={agentIds} versions={[...versions,backlog]} initialIdempotencyKey="milestone-first-capture"/>);
+ fireEvent.change(screen.getByRole('combobox',{name:'Project'}),{target:{value:'plato/dashboard'}});
+ expect(screen.getByRole('combobox',{name:'Project Version'})).toHaveValue(backlog.id);
+});

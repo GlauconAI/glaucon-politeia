@@ -1,7 +1,7 @@
 {
   "id": "openclaw-concerto",
-  "name": "Concerto — Agent Work Item Tools",
-  "version": "0.2.2",
+  "name": "Concerto \u2014 Agent Work Item Tools",
+  "version": "0.3.0",
   "description": "Typed browser-free Concerto Work Item operations for registered OpenClaw Agents.",
   "activation": {
     "onStartup": true
@@ -100,6 +100,8 @@
   },
   "contracts": {
     "tools": [
+      "concerto_list_milestone_plans",
+      "concerto_save_milestone_plan",
       "concerto_get_project_association_snapshot",
       "concerto_associate_project",
       "concerto_get_operation",

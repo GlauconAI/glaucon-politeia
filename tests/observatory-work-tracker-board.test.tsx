@@ -197,8 +197,8 @@ describe("WorkTrackerBoard", () => {
     );
     expect(within(screen.getByTestId(`work-item-${item.id}`)).getByText("V1")).toBeInTheDocument();
     expect(within(screen.getByTestId(`work-item-${item.id}`)).getByText("Required scope")).toBeInTheDocument();
-    expect(within(screen.getByTestId(`work-item-${backlogItem.id}`)).getByText("待")).toBeInTheDocument();
-    fireEvent.change(screen.getByRole("combobox", { name: "Project Version" }), {
+    expect(within(screen.getByTestId(`work-item-${backlogItem.id}`)).queryByText("待")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole("combobox", { name: "交付版本" }), {
       target: { value: versions[0].id },
     });
     expect(screen.getByText(item.title)).toBeInTheDocument();
@@ -231,13 +231,9 @@ describe("WorkTrackerBoard", () => {
 
     const filterGroup = screen.getByTestId("work-tracker-filter-group");
     expect(filterGroup).toHaveStyle({ display: "flex", flexWrap: "wrap" });
-    expect(filterGroup.querySelector(".work-tracker-version-filter")).toHaveStyle({
-      flex: "0 1 220px",
-    });
-    const controls = within(filterGroup).getAllByRole("combobox");
-    expect(controls).toHaveLength(2);
-    expect(controls[0]).toHaveAccessibleName("Filter by Project");
-    expect(controls[1]).toHaveAccessibleName("Project Version");
+    const controls = [screen.getByRole("combobox", {name:"Filter by Project"}),screen.getByRole("combobox",{name:"交付版本"})];
+    expect(filterGroup.querySelector(".work-tracker-version-filter")).toBeNull();
+    expect(screen.getByText("交付版本（可选）")).toBeInTheDocument();
     expect(within(controls[1]).getByRole("option", { name: "v1.0 · 进行中" })).toBeInTheDocument();
     expect(within(controls[1]).queryByRole("option", { name: "v2 · 计划中" })).not.toBeInTheDocument();
 
@@ -630,4 +626,18 @@ it("opens panorama with the selected milestone and clears it when project change
  expect(screen.queryByText("Other milestone")).not.toBeInTheDocument();
  fireEvent.change(screen.getByLabelText("Filter by Project"),{target:{value:"all"}});
  expect(screen.queryByLabelText("Milestone")).not.toBeInTheDocument();
+});
+
+it('uses Milestone as primary grouping and clears a stale version when switching phase',async()=>{
+ render(<WorkTrackerBoard state={{status:'ready',items:[item,{...item,id:'99999999-9999-4999-8999-999999999999',title:'Next milestone task',milestone_ref:'M4',project_version_id:versions[1].id}]}} projects={projects} initialProjectKey="plato/dashboard" urlProjectKey="plato/dashboard" initialProjectVersionId={versions[0].id} versions={versions}/>);
+ fireEvent.change(screen.getByLabelText('Milestone'),{target:{value:'M4'}});
+ expect(screen.getByText('Next milestone task')).toBeInTheDocument();
+ expect(screen.getByText('交付版本（可选）')).toBeInTheDocument();
+});
+
+it('keeps unassigned tasks visible without inventing a milestone from their version',()=>{
+ render(<WorkTrackerBoard state={{status:'ready',items:[{...item,milestone_ref:null}]}} projects={projects} initialProjectKey="plato/dashboard" urlProjectKey="plato/dashboard" versions={versions}/>);
+ fireEvent.change(screen.getByLabelText('Milestone'),{target:{value:'unassigned'}});
+ expect(screen.getByText(item.title)).toBeInTheDocument();
+ expect(screen.getByRole('option',{name:'未分配 Milestone'})).toBeInTheDocument();
 });
