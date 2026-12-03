@@ -1,6 +1,38 @@
 begin;
 -- Additive stage metadata; existing Work Items remain the execution/state ledger.
 -- Preserve public admin and Registry-authorized agent wrappers and their ACLs.
+-- Existing JSON-only membership must be reconciled by its owner before upgrade.
+-- This is deliberately read-only: migration execution cannot invent an actor for
+-- historical task changes, mutate active work, or silently overwrite bindings.
+do $legacy_membership_preflight$
+declare conflicts jsonb;
+begin
+ perform pg_advisory_xact_lock(hashtextextended('concerto-planning',0));
+ with membership as (
+  select p.project_key,p.milestone_ref,t->>'itemId' item_id,
+    count(*) over(partition by t->>'itemId') memberships
+  from public.concerto_milestone_plans p
+  cross join lateral jsonb_array_elements(p.plan->'tasks') t
+ ), checked as (
+  select m.*,case
+   when i.id is null then 'missing_work_item'
+   when memberships>1 then 'duplicate_membership'
+   when coalesce(i.project_key,i.project_ref) is distinct from m.project_key
+     or v.project_key is distinct from m.project_key then 'project_conflict'
+   when i.milestone_ref is distinct from m.milestone_ref then 'membership_binding_conflict'
+   when not v.is_backlog and v.milestone_ref is not null
+     and v.milestone_ref<>m.milestone_ref then 'version_milestone_conflict'
+   end reason
+  from membership m left join public.observatory_work_items i on i.id::text=m.item_id
+  left join public.observatory_project_versions v on v.id=i.project_version_id
+ ) select jsonb_agg(jsonb_build_object('projectKey',project_key,'milestoneRef',milestone_ref,
+   'itemId',item_id,'reason',reason) order by project_key,milestone_ref,item_id)
+ into conflicts from checked where reason is not null;
+ if conflicts is not null then
+  raise exception 'MILESTONE_LEGACY_RECONCILIATION_REQUIRED' using detail=jsonb_build_object('conflictCount',jsonb_array_length(conflicts),'conflicts',conflicts)::text;
+ end if;
+end $legacy_membership_preflight$;
+
 create or replace function public._save_concerto_milestone_plan(p_plan jsonb,p_expected_version integer,p_user_id uuid,p_agent_id text)
 returns integer language plpgsql security definer set search_path=public,pg_temp as $$
 declare
@@ -18,7 +50,11 @@ begin
  or coalesce(length(btrim(p_plan->>'acceptanceCriteria')),0) not between 1 and 4000
  or coalesce(p_plan->>'ownerAgentId','') !~ '^[a-z][a-z0-9-]*$'
  or jsonb_typeof(p_plan->'tasks') is distinct from 'array' then raise exception 'INVALID_PLAN'; end if;
- if exists(select 1 from jsonb_object_keys(p_plan) k where k not in ('projectKey','milestoneRef','title','goal','acceptanceCriteria','ownerAgentId','tasks')) or exists(select 1 from unnest(array['projectKey','milestoneRef','title','goal','acceptanceCriteria','ownerAgentId']) k where jsonb_typeof(p_plan->k) is distinct from 'string') then raise exception 'INVALID_PLAN'; end if;
+ if exists(select 1 from jsonb_object_keys(p_plan) k where k not in ('projectKey','milestoneRef','title','goal','acceptanceCriteria','ownerAgentId','tasks','status','acceptanceEvidenceRef')) or exists(select 1 from unnest(array['projectKey','milestoneRef','title','goal','acceptanceCriteria','ownerAgentId']) k where jsonb_typeof(p_plan->k) is distinct from 'string') then raise exception 'INVALID_PLAN'; end if;
+ if p_plan ? 'status' and (jsonb_typeof(p_plan->'status') is distinct from 'string'
+   or p_plan->>'status' not in ('planned','active','review','done')) then raise exception 'INVALID_PLAN'; end if;
+ if p_plan ? 'acceptanceEvidenceRef' and (jsonb_typeof(p_plan->'acceptanceEvidenceRef') is distinct from 'string'
+   or length(btrim(p_plan->>'acceptanceEvidenceRef')) not between 1 and 4000) then raise exception 'INVALID_PLAN'; end if;
  if jsonb_array_length(p_plan->'tasks') not between 0 and 200 then raise exception 'INVALID_PLAN'; end if;
  if exists(select 1 from jsonb_array_elements(p_plan->'tasks') t where jsonb_typeof(t->'itemId') is distinct from 'string' or (t->>'itemId') !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$') then raise exception 'INVALID_TASK'; end if;
  select coalesce(array_agg((t->>'itemId')::uuid),array[]::uuid[]) into task_ids from jsonb_array_elements(p_plan->'tasks') t;
@@ -51,6 +87,13 @@ begin
    if not(dep::uuid=any(task_ids)) or dep=task->>'itemId' then raise exception 'INVALID_DEPENDENCY'; end if;
   end loop;
  end loop;
+ -- Stage acceptance is an explicit owner attestation, separate from task state.
+ -- A saved all-done task list never changes the stage status automatically.
+ if p_plan->>'status'='done' then
+  if coalesce(length(btrim(p_plan->>'acceptanceEvidenceRef')),0)=0 then raise exception 'MILESTONE_ACCEPTANCE_REQUIRED'; end if;
+  if cardinality(task_ids)=0 or exists(select 1 from public.observatory_work_items
+    where id=any(task_ids) and state<>'done') then raise exception 'MILESTONE_TASKS_INCOMPLETE'; end if;
+ end if;
  with recursive edges as (
   select t->>'itemId' src,jsonb_array_elements_text(t->'dependsOn') dst from jsonb_array_elements(p_plan->'tasks') t
  ), reach as (

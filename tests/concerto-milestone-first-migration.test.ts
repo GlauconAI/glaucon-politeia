@@ -16,6 +16,12 @@ describe('additive milestone-first SQL contract', () => {
   expect(sql).toContain("'after', to_jsonb(updated_item)");
   expect(sql).toContain("'task_active'");
   expect(sql).toContain("'version_conflict'");
+  expect(sql).toContain("'milestone_legacy_reconciliation_required'");
+  expect(sql).toContain('i.milestone_ref is distinct from m.milestone_ref');
+  expect(sql).toContain("'conflictcount'");
+  expect(sql).toContain("'milestone_acceptance_required'");
+  expect(sql).toContain("'milestone_tasks_incomplete'");
+  expect(sql).toContain("'acceptanceevidenceref'");
   expect(sql).toContain('create or replace function public.create_observatory_work_item_as_agent');
   expect(sql).toContain('if p_project_version_id is null then');
   expect(sql).toContain("p_version_binding_kind is distinct from 'optional'");

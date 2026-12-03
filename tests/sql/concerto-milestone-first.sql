@@ -110,4 +110,32 @@ do $$begin
  if (select count(*) from public.observatory_agent_work_item_operations where idempotency_key='milestone-first-intake')<>1 then raise exception 'DUPLICATE_INTAKE_OPERATION'; end if;
  if (select count(*) from public.observatory_project_versions where project_key='shared/other')<>1 then raise exception 'IMPLICIT_BACKLOG_CREATED'; end if;
 end $$;
+-- Phase acceptance requires explicit evidence and completed Work Items.
+select set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',true);
+select set_config('request.jwt.claim.role','authenticated',true);
+set local role authenticated;
+do $$declare p jsonb:='{"projectKey":"shared/demo","milestoneRef":"M1","title":"Accepted stage","goal":"Useful outcome","acceptanceCriteria":"Verify outcome","ownerAgentId":"plato","status":"done","acceptanceEvidenceRef":"docs/acceptance/M1.md","tasks":[]}';begin
+ begin perform public.save_concerto_milestone_plan(p,7);raise exception 'EMPTY_PHASE_ACCEPTED';exception when others then if sqlerrm<>'MILESTONE_TASKS_INCOMPLETE' then raise;end if;end;
+ p:=jsonb_set(p,'{tasks}','[{"itemId":"22222222-2222-4222-8222-222222222222","reviewerAgentId":"socrates","dependsOn":[]}]');
+ begin perform public.save_concerto_milestone_plan(p-'acceptanceEvidenceRef',7);raise exception 'NO_EVIDENCE_PHASE_ACCEPTED';exception when others then if sqlerrm<>'MILESTONE_ACCEPTANCE_REQUIRED' then raise;end if;end;
+ begin perform public.save_concerto_milestone_plan(p,7);raise exception 'INCOMPLETE_PHASE_ACCEPTED';exception when others then if sqlerrm<>'MILESTONE_TASKS_INCOMPLETE' then raise;end if;end;
+ begin perform public.save_concerto_milestone_plan(jsonb_set(p,'{status}','"invalid"'),7);raise exception 'INVALID_STATUS_ACCEPTED';exception when others then if sqlerrm<>'INVALID_PLAN' then raise;end if;end;
+ begin perform public.save_concerto_milestone_plan(jsonb_set(p,'{acceptanceEvidenceRef}','" "'),7);raise exception 'BLANK_EVIDENCE_ACCEPTED';exception when others then if sqlerrm<>'INVALID_PLAN' then raise;end if;end;
+end $$;
+reset role;
+update public.observatory_work_items set state='review' where id='22222222-2222-4222-8222-222222222222';
+set local role authenticated;
+do $$declare p jsonb:='{"projectKey":"shared/demo","milestoneRef":"M1","title":"Accepted stage","goal":"Useful outcome","acceptanceCriteria":"Verify outcome","ownerAgentId":"plato","status":"done","acceptanceEvidenceRef":"docs/acceptance/M1.md","tasks":[{"itemId":"22222222-2222-4222-8222-222222222222","reviewerAgentId":"socrates","dependsOn":[]}]}';begin
+ begin perform public.save_concerto_milestone_plan(p,7);raise exception 'REVIEW_PHASE_ACCEPTED';exception when others then if sqlerrm<>'TASK_ACTIVE' then raise;end if;end;
+end $$;
+reset role;
+update public.observatory_work_items set state='done' where id='22222222-2222-4222-8222-222222222222';
+set local role authenticated;
+do $$declare p jsonb:='{"projectKey":"shared/demo","milestoneRef":"M1","title":"Accepted stage","goal":"Useful outcome","acceptanceCriteria":"Verify outcome","ownerAgentId":"plato","status":"review","acceptanceEvidenceRef":"docs/acceptance/M1.md","tasks":[{"itemId":"22222222-2222-4222-8222-222222222222","reviewerAgentId":"socrates","dependsOn":[]}]}';begin
+ perform public.save_concerto_milestone_plan(p,7);
+ if (select plan->>'status' from public.concerto_milestone_plans where project_key='shared/demo' and milestone_ref='M1')<>'review' then raise exception 'TASK_COMPLETION_AUTO_ACCEPTED_STAGE'; end if;
+ if public.save_concerto_milestone_plan(jsonb_set(p,'{status}','"done"'),8)<>9 then raise exception 'EXPLICIT_ACCEPTANCE_FAILED'; end if;
+ if (select plan->>'acceptanceEvidenceRef' from public.concerto_milestone_plans where project_key='shared/demo' and milestone_ref='M1')<>'docs/acceptance/M1.md' then raise exception 'ACCEPTANCE_EVIDENCE_MISSING'; end if;
+end $$;
+reset role;
 rollback;
