@@ -27,3 +27,11 @@ it('3493 custody read rejects unauthenticated and malformed request before repos
 
 it('3505 fence endpoint requires authenticated project owner, not worker self-attestation',async()=>{const t=setup('plato');expect((await t.handlers.POST_FENCE(t.req(),{params:Promise.resolve({id})})).status).toBe(403);});
 it('3505 fence repository derives original worker fingerprint, not controller identity',async()=>{const m={operationId:id,operationAgentId:'plato',runId:'r',sessionKey:'s',expectedVersion:2,expectedPlanRevision:1,originalClaim:{expectedVersion:1,expectedPlanRevision:1,idempotencyKey:`${id}:claim`},reason:'Owner fence'};const rpc=vi.fn().mockResolvedValue({data:{status:'fenced_without_claim'},error:null});await createExecutionRepository({rpc}).fence({agentId:'main',isProjectOwner:true,projectKey:'shared/demo',id,mutation:m});expect(rpc.mock.calls[0][0]).toBe('fence_concerto_execution_claim');expect(rpc.mock.calls[0][1].p_request_fingerprint).toBe(createHash('sha256').update(canonicalExecutionJson({kind:'claim',agentId:'plato',id,projectKey:'shared/demo',...m.originalClaim})).digest('hex'));});
+it('3858 owner authorizes a precise resume; worker and forged payloads denied',async()=>{
+ const m={action:'prepare',operationId:id,operationAgentId:'plato',runId:'contrappunto:'+id,sessionKey:'agent:plato:test',milestoneRef:'M4',untilMs:Date.now()+60000,proofSha256:'a'.repeat(64),originalClaim:{previousClaimId:id,expectedVersion:8,expectedPlanRevision:2,expectedClaimVersion:10,idempotencyKey:id+':claim'}};
+ for(const [actor,payload,status] of [['main',m,200],['plato',m,403],['main',{...m,runId:'fake'},400],['main',{...m,operationAgentId:'main'},403],['main',{...m,safe:true},400]] as const){
+ const t=setup(actor);const resume=vi.fn().mockResolvedValue({status:'replace'});Object.assign(t.repository,{resume});
+ expect((await t.handlers.POST_RESUME(t.req(true,payload),{params:Promise.resolve({id})})).status).toBe(status);
+ expect(resume).toHaveBeenCalledTimes(status===200?1:0);
+ }
+});
