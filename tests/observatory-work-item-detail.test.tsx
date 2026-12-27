@@ -437,7 +437,7 @@ describe("WorkItemDetail", () => {
     );
 
     expect(screen.getByText(/no evidence links yet/i)).toBeInTheDocument();
-    expect(screen.getByText(/missing acceptance criteria, priority, owner/i)).toBeInTheDocument();
+    expect(screen.getByText(/missing acceptance criteria, priority\./i)).toBeInTheDocument();
     expect(screen.getByText(/no history events/i)).toBeInTheDocument();
   });
 

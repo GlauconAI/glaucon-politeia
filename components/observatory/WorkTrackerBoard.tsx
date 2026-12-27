@@ -38,6 +38,7 @@ import {
   OBSERVATORY_WORK_ITEM_ACTIVE_GROUPS,
   OBSERVATORY_WORK_ITEM_COMPLETED_STATES,
   allowedObservatoryWorkItemTransitions,
+  getObservatoryReadyGateFailures,
   type ObservatoryWorkItemState,
   type ObservatoryWorkItemType,
 } from "@/lib/observatory/work-items";
@@ -236,9 +237,10 @@ export function WorkTrackerBoard({
       : null;
     const targets = allowedObservatoryWorkItemTransitions(item.state);
     const claim = activeClaims.get(item.id);
-    const readyGateComplete = Boolean(
-      item.acceptance_criteria.trim() && item.priority && item.owner_id,
-    );
+    const readyGateComplete = getObservatoryReadyGateFailures({
+      acceptanceCriteria: item.acceptance_criteria,
+      priority: item.priority,
+    }).length === 0;
     const eligibility = getAgentClaimEligibility({
       type: item.type,
       state: item.state,

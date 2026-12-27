@@ -817,7 +817,7 @@ describe("Work Tracker mutation actions", () => {
       transitionObservatoryWorkItemAction({ status: "idle" }, formData),
     ).resolves.toEqual({
       status: "error",
-      formError: "Add acceptance criteria, priority, and owner before Ready.",
+      formError: "Add acceptance criteria and priority before Ready.",
     });
     expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });

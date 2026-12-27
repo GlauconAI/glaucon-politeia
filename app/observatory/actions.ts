@@ -154,7 +154,7 @@ function mutationFormError(error: unknown): string {
     case "INVALID_TRANSITION":
       return "That state transition is not allowed.";
     case "READY_GATE_FAILED":
-      return "Add acceptance criteria, priority, and owner before Ready.";
+      return "Add acceptance criteria and priority before Ready.";
     case "EVIDENCE_NOT_FOUND":
       return "That evidence link is no longer active. Refresh and try again.";
     case "CLAIM_ACTIVE":

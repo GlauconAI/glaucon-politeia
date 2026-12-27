@@ -378,7 +378,7 @@ function mutationError(
   if (marker.includes("OBSERVATORY_READY_GATE_FAILED")) {
     return new ObservatoryRepositoryError(
       "READY_GATE_FAILED",
-      "Acceptance criteria, priority, and owner are required.",
+      "Acceptance criteria and priority are required.",
     );
   }
   if (marker.includes("OBSERVATORY_EVIDENCE_NOT_FOUND")) {

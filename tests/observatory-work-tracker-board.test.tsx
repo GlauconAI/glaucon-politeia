@@ -427,6 +427,12 @@ describe("WorkTrackerBoard", () => {
     expect(screen.getByText("Legacy Project: legacy-project")).toBeVisible();
   });
 
+  it("allows Ready without a human owner", () => {
+    render(<WorkTrackerBoard state={{ status: "ready", items: [{ ...item, owner_id: null }] }} />);
+    fireEvent.click(screen.getByLabelText(/打开 build the manual board 操作菜单/i));
+    expect(screen.getByRole("button", { name: "移动到 Ready" })).toBeEnabled();
+  });
+
   it("links each compact card to its detail and exposes allowed moves in a three-dot menu", () => {
     render(
       <WorkTrackerBoard state={{ status: "ready", items: [item] }} />,
