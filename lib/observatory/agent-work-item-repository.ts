@@ -8,30 +8,12 @@ import type {
 } from "@/lib/observatory/agent-work-item-api";
 import type { ObservatoryWorkItemRow } from "@/lib/observatory/repository";
 
-const WORK_ITEM_COLUMNS =
-  "id,type,title,description,state,priority,owner_id,assigned_agent_id,acceptance_criteria,project_ref,milestone_ref,due_on,project_key,project_version_id,version_binding_kind,plan_revision,stage_id,work_package_id,idempotency_key,version,created_at,updated_at";
-
 type DatabaseError = { code?: string; message: string };
 
 export interface AgentWorkItemRepositoryClient {
-  from(table: "observatory_work_items"): {
-    select(columns: string): {
-      order(column: string, options: { ascending: boolean }): {
-        limit(count: number): PromiseLike<{
-          data: unknown[] | null;
-          error: DatabaseError | null;
-        }>;
-      };
-      eq(column: string, value: string): {
-        maybeSingle(): PromiseLike<{
-          data: unknown | null;
-          error: DatabaseError | null;
-        }>;
-      };
-    };
-  };
   rpc(
     functionName:
+      | "list_visible_work_items_for_agent_api"
       | "create_observatory_work_item_as_agent"
       | "execute_observatory_agent_work_item_command"
       | "read_observatory_work_item_for_agent_api",
@@ -92,13 +74,16 @@ export function createAgentWorkItemRepository(
       projectRef?: string;
       limit: number;
     }): Promise<ObservatoryWorkItemRow[]> {
-      const { data, error } = await client
-        .from("observatory_work_items")
-        .select(WORK_ITEM_COLUMNS)
-        .order("updated_at", { ascending: false })
-        .limit(500);
+      const { data, error } = await client.rpc("list_visible_work_items_for_agent_api", {
+        p_agent_id: input.agentId,
+        p_owner_refs: input.ownerProjectRefs,
+        p_state: input.state ?? null,
+        p_project_ref: input.projectRef ?? null,
+        p_limit: input.limit,
+      });
       if (error) throw mapError(error);
-      return ((data ?? []) as ObservatoryWorkItemRow[])
+      if (!Array.isArray(data)) throw new AgentWorkItemRepositoryError("UNAVAILABLE");
+      return (data as ObservatoryWorkItemRow[])
         .filter(
           (item) =>
             item.assigned_agent_id === input.agentId ||
