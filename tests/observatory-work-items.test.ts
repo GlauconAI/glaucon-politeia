@@ -254,7 +254,7 @@ describe("Work Tracker workflow contract", () => {
         priority: null,
         ownerId: null,
       }),
-    ).toEqual(["acceptanceCriteria", "priority", "ownerId"]);
+    ).toEqual(["acceptanceCriteria", "priority"]);
     expect(
       getObservatoryReadyGateFailures({
         acceptanceCriteria: "Evidence is linked.",

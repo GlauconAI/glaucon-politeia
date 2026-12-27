@@ -259,7 +259,6 @@ export function WorkItemDetail({
   const readyFailures = getObservatoryReadyGateFailures({
     acceptanceCriteria: item.acceptance_criteria,
     priority: item.priority,
-    ownerId: item.owner_id,
   });
   const ownerLabel =
     currentAdmin.display_name ?? currentAdmin.username ?? "Current admin";
@@ -363,15 +362,13 @@ export function WorkItemDetail({
           <p className="eyebrow">Responsibility & control</p>
           <h2>Properties</h2>
           <p className="work-item-ready-gate">
-            Ready Gate requires acceptance criteria, priority, and owner.
+            Ready Gate requires acceptance criteria and priority. Owner is optional.
             {readyFailures.length > 0
               ? ` Missing ${readyFailures
                   .map((failure) =>
                     failure === "acceptanceCriteria"
                       ? "acceptance criteria"
-                      : failure === "ownerId"
-                        ? "owner"
-                        : "priority",
+                      : "priority",
                   )
                   .join(", ")}.`
               : " Gate complete."}

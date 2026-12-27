@@ -182,18 +182,16 @@ export function isObservatoryWorkItemTransitionAllowed(
 
 export type ObservatoryReadyGateField =
   | "acceptanceCriteria"
-  | "priority"
-  | "ownerId";
+  | "priority";
 
 export function getObservatoryReadyGateFailures(input: {
   acceptanceCriteria: string;
   priority: ObservatoryWorkItemPriority | null;
-  ownerId: string | null;
+  ownerId?: string | null;
 }): ObservatoryReadyGateField[] {
   const failures: ObservatoryReadyGateField[] = [];
   if (!input.acceptanceCriteria.trim()) failures.push("acceptanceCriteria");
   if (!input.priority) failures.push("priority");
-  if (!input.ownerId) failures.push("ownerId");
   return failures;
 }
 
