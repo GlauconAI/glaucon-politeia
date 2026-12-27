@@ -282,3 +282,25 @@ describe("Concerto Agent Work Item routes", () => {
     expect(response.status).toBe(401);
   });
 });
+
+it("distinguishes an empty review list from a failed scoped RPC", async () => {
+  const { createAgentWorkItemRepository } = await import("@/lib/observatory/agent-work-item-repository");
+  const rpc = vi.fn()
+    .mockResolvedValueOnce({ data: [], error: null })
+    .mockResolvedValueOnce({ data: null, error: { code: "42501", message: "permission denied" } });
+  const { GET } = createAgentWorkItemCollectionHandlers(
+    dependencies({ repository: () => createAgentWorkItemRepository({ rpc }) }),
+  );
+  const url = "https://402v.com/api/concerto/work-items?projectRef=shared/example&state=review&limit=1";
+  expect((await GET(new Request(url))).status).toBe(401);
+  expect(rpc).not.toHaveBeenCalled();
+  const request = () => new Request(url, { headers: { authorization: `Bearer ${token}` } });
+  const empty = await GET(request());
+  expect(empty.status).toBe(200);
+  expect(await empty.json()).toEqual({ items: [] });
+  expect(rpc).toHaveBeenCalledWith("list_visible_work_items_for_agent_api", {
+    p_agent_id: "aristotle", p_owner_refs: [], p_project_ref: "shared/example",
+    p_state: "review", p_limit: 1,
+  });
+  expect((await GET(request())).status).toBe(503);
+});

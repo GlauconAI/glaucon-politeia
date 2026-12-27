@@ -25,7 +25,7 @@ function client(input?: {
   });
   const maybeSingle = vi.fn().mockResolvedValue({ data: item, error: null });
   const rpc = vi.fn().mockResolvedValue({
-    data: input?.rpcData ?? { workItem: item },
+    data: input?.rpcData ?? input?.rows ?? { workItem: item },
     error: input?.rpcError ?? null,
   });
   const value = {
@@ -64,6 +64,20 @@ describe("Concerto Agent Work Item repository", () => {
         limit: 10,
       }),
     ).resolves.toMatchObject([{ id: item.id }, { id: "owner-visible" }]);
+  });
+
+  it("uses only the scoped RPC and accepts an empty review queue", async () => {
+    const { value, rpc } = client({ rows: [] });
+    const repo = createAgentWorkItemRepository(value);
+    const query = { agentId: "aristotle", ownerProjectRefs: [], state: "review",
+      projectRef: "shared/example", limit: 1 };
+    await expect(repo.listVisible(query)).resolves.toEqual([]);
+    expect(rpc).toHaveBeenCalledWith("list_visible_work_items_for_agent_api", {
+      p_agent_id: "aristotle", p_owner_refs: [], p_state: "review",
+      p_project_ref: "shared/example", p_limit: 1,
+    });
+    rpc.mockResolvedValueOnce({ data: null, error: { message: "permission denied" } });
+    await expect(repo.listVisible(query)).rejects.toMatchObject({ code: "UNAVAILABLE" });
   });
 
   it("passes server-derived identity and hashes the create request", async () => {
