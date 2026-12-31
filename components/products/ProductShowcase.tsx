@@ -53,7 +53,9 @@ function formatPublishedDate(value: string | null) {
   });
 }
 
-export function ProductShowcase({ podcast }: { podcast: PodcastShow | null }) {
+export function ProductShowcase({ podcast, showCasting = false }: { podcast: PodcastShow | null; showCasting?: boolean }) {
+  // Full navigation: the standalone HTML route is not a React page.
+  const documentUrl = "/products/casting/index.html";
   const show = podcast ?? fallbackPodcast;
   const episodeCount = formatCount(show.episodeCount, "episode", "episodes");
   const subscriptionCount = formatCount(show.subscriptionCount, "subscriber", "subscribers");
@@ -71,6 +73,28 @@ export function ProductShowcase({ podcast }: { podcast: PodcastShow | null }) {
       </div>
 
       <div className="product-rail" aria-label="Product panels">
+        {showCasting && (
+          <a className="product-panel product-panel-casting" href={documentUrl}>
+            <div className="product-panel-copy">
+              <div className="product-panel-kicker"><span>Private</span><span>仅本人可见</span></div>
+              <p className="eyebrow">Casting Lab</p>
+              <h2>互动影游选角</h2>
+              <p className="product-tagline">为西方奇幻故事挑选角色</p>
+              <p>浏览人物定妆照，播放试镜片段，对比不同演员的角色表现。</p>
+              <span className="button-primary">进入选角室 →</span>
+            </div>
+            <div className="product-visual" aria-hidden="true">
+              <svg viewBox="0 0 200 240" fill="none" stroke="#f1d7a2" strokeWidth="2">
+                <rect width="200" height="240" rx="12" fill="#211934" stroke="none" />
+                <path d="M20 222V98Q20 53 100 14Q180 53 180 98V222Z" />
+                <path d="M30 211V99Q30 58 100 26Q170 58 170 99V211Z" opacity=".5" />
+                <circle cx="100" cy="128" r="52" fill="#463164" />
+                <path d="M85 103L125 128L85 153Z M100 39l4 12 12 4-12 4-4 12-4-12-12-4 12-4Z" fill="#f1d7a2" />
+                <path d="M61 194h78M44 69v12m-6-6h12m106-6v12m-6-6h12" />
+              </svg>
+            </div>
+          </a>
+        )}
         <article className="product-panel product-panel-wenya" aria-label="问芽 AI">
           <div className="product-visual product-visual-wenya">
             <Image

@@ -6,8 +6,7 @@ import { GET, HEAD } from "@/app/products/casting/[file]/route";
 
 const admin = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/observatory/admin-auth", () => ({ getCurrentObservatoryAdmin: admin }));
-vi.mock("@/lib/podcast/xiaoyuzhou", () => ({ loadXiaoyuzhouPodcast: async () => null }));
-vi.mock("@/components/products/ProductShowcase", () => ({ ProductShowcase: () => <div>cards</div> }));
+vi.mock("@/lib/podcast/xiaoyuzhou", () => ({ XIAOYUZHOU_PODCAST_URL: "https://example.org", loadXiaoyuzhouPodcast: async () => null }));
 vi.mock("@/app/collection-page", () => ({ CollectionPage: async () => <div>notes</div> }));
 const owner = "00000000-0000-4000-8000-000000000001";
 const file = "a".repeat(64);
@@ -39,7 +38,10 @@ it("keeps other products and denies unrelated sessions before storage", async ()
   const source = setup();
   for (const user of [null, {user_id:owner,is_admin:false}, {user_id:"other",is_admin:true}]) {
     admin.mockResolvedValue(user);
-    expect(renderToStaticMarkup(await Products())).toBe("<div>cards</div><div>notes</div>");
+    const markup = renderToStaticMarkup(await Products());
+    expect(markup).toContain("问芽 AI");
+    expect(markup).not.toContain("/products/casting/");
+    expect(markup).not.toContain("互动影游选角");
     expect((await read("bytes=0-1")).status).toBe(404);
     expect((await read("bytes=-", "HEAD", "index.html")).status).toBe(404);
   }
@@ -57,7 +59,11 @@ it("isolates preview and unset owner", async () => {
 });
 it("validates range, private responses, manifest and logout", async () => {
   setup();
-  expect(renderToStaticMarkup(await Products())).toContain("/products/casting/index.html");
+  const markup = renderToStaticMarkup(await Products());
+  expect(markup).toContain("/products/casting/index.html");
+  expect(markup).toContain("互动影游选角");
+  expect(markup).toContain("问芽 AI");
+  expect(markup).not.toContain("私人项目手册");
   for (const value of ["bytes=-", "bytes=4-", "bytes=2-1", "bytes=0-1,3-3", "bytes=-0"]) {
     expect((await read(value)).status).toBe(416);
   }
