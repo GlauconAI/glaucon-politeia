@@ -1,0 +1,133 @@
+.gostudio {
+  font: 15px/1.55 system-ui;
+  color: #183f38;
+  background: #faf9f4;
+  max-width: 1190px;
+  margin: auto;
+  padding: clamp(8px, 2vw, 30px);
+}
+.gostudio * {
+  box-sizing: border-box;
+}
+.gostudio header,
+.gsrow {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.gostudio header {
+  justify-content: space-between;
+  padding: 12px 0 20px;
+}
+.gostudio strong {
+  font: 700 26px serif;
+}
+.gostudio span,
+.gostudio small {
+  color: #62746e;
+}
+.gsgrid,
+.gspair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 4%;
+}
+.gostudio section {
+  min-width: 0;
+}
+.gostudio :is(button, select, input, textarea) {
+  background: white;
+  color: inherit;
+  font: inherit;
+  border: 1px solid #ced9d4;
+  border-radius: 7px;
+  padding: 7px 10px;
+  cursor: pointer;
+}
+.gostudio :is(select, input, textarea) {
+  display: block;
+  width: 100%;
+  margin: 3px 0 10px;
+  accent-color: #20594d;
+  cursor: auto;
+}
+.gostudio textarea {
+  min-height: 68px;
+  resize: vertical;
+}
+.gostudio button[aria-pressed="true"],
+.gostudio .gsprimary {
+  background: #20594d;
+  color: white;
+}
+.gostudio button:disabled {
+  opacity: 0.45;
+}
+.gostudio p {
+  background: #e5efe7;
+  padding: 12px;
+  border-radius: 7px;
+}
+.gsboard {
+  display: grid;
+  grid-template-columns: repeat(19, 1fr);
+  background: #ebc88d;
+  margin: 14px auto;
+  border-radius: 7px;
+  padding: 1%;
+  box-shadow: 0 5px 12px #6332;
+}
+.gsboard button {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font: 12px system-ui;
+  background:
+    linear-gradient(#74552c, #74552c) center/1px 100% no-repeat,
+    linear-gradient(#74552c, #74552c) center/100% 1px no-repeat;
+  touch-action: manipulation;
+}
+.gsboard button:hover {
+  outline: 2px solid #24634e;
+}
+.gsboard i {
+  width: 94%;
+  height: 94%;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  font-style: normal;
+  box-shadow: 0 2px 3px #34241066;
+}
+.gs1 {
+  color: white;
+  background: #202120;
+}
+.gs2 {
+  color: #171817;
+  background: #fffefa;
+}
+.gostudio summary {
+  cursor: pointer;
+}
+.gostudio small {
+  display: block;
+  margin-top: 12px;
+}
+@media (max-width: 780px) {
+  .gsgrid {
+    grid-template-columns: 100%;
+    gap: 26px;
+  }
+  .gsrow button {
+    font-size: 13px;
+    padding: 7px;
+  }
+  .gsboard button {
+    font-size: 10px;
+  }
+}
