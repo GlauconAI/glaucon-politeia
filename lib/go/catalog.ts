@@ -41,7 +41,7 @@ const lesson = z.strictObject({
   related: z.array(key).max(10).optional(),
 });
 export type Lesson = z.infer<typeof lesson>;
-function replay(a: Lesson) {
+export function replay(a: Lesson) {
   const index = (s: string) =>
     "ABCDEFGHJKLMNOPQRST".indexOf(s[0]) + 19 * (19 - Number(s.slice(1)));
   const board = Array<number>(361).fill(0),
@@ -79,6 +79,7 @@ function replay(a: Lesson) {
     if (dead(p).length || seen.has(hash)) throw Error("illegal continuation");
     seen.add(hash);
   }
+  return board;
 }
 export function validate(input: unknown, seed: unknown[]) {
   if (JSON.stringify(input)?.length > 1200000) throw Error("size");

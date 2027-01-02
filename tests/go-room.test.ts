@@ -13,6 +13,13 @@ const script = html
     JSON.stringify({ revision: 0, items: seed }),
   );
 // Run the shipped lesson logic with drawing stubbed. Browser tests cover the rendered board.
+it("separates setup positions and resumes each decision at its fork", () => {
+  expect(
+    exercise(
+      `(()=>{const tree=goTree();return [tree.includes('13 条'),tree.includes('6 条'),...pairsGo.flatMap(q=>q.ids.map(i=>{goBranch(i,q.at);return [cid(),i<5?n:ply]}))]})()`,
+    ),
+  ).toEqual([true, true, [1, 7], [2, 7], [2, 7], [3, 7], [19, 3], [20, 3]]);
+});
 function exercise(code: string) {
   const noop = () => {};
   const drawing = new Proxy({}, { get: () => () => ({ addColorStop: noop }) });

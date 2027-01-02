@@ -949,6 +949,74 @@
         display: none;
       }
     }
+    #studyMap {
+      margin: 22px 0;
+      padding: 16px;
+      border-block: 1px solid #b3c6bd;
+    }
+    #studyMap summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    #studyMap summary small {
+      display: block;
+      font-weight: 400;
+      margin-top: 5px;
+    }
+    #studyMap details {
+      padding: 9px 0 6px 14px;
+      border-left: 1px solid #b3c6bd;
+      margin: 8px 0;
+    }
+    #studyMap button {
+      margin: 4px 5px 2px 0;
+      white-space: normal;
+      text-align: left;
+    }
+    #compareGo {
+      background: #faf9f4;
+      color: #163e36;
+      width: min(860px, 96vw);
+      max-width: 96vw;
+      max-height: 90dvh;
+      padding: 18px;
+      overflow: auto;
+      box-sizing: border-box;
+      border: 0;
+      border-radius: 14px;
+    }
+    #compareGo .twins {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(275px, 100%), 1fr));
+      gap: 20px;
+    }
+    #compareGo svg {
+      display: block;
+      width: 100%;
+      max-height: 33vh;
+      margin: 10px auto;
+    }
+    #compareGo p {
+      font-size: 15px;
+      line-height: 1.7;
+    }
+    #compareGo button {
+      white-space: normal;
+      margin: 4px;
+    }
+    #compareGo > button:first-child {
+      float: right;
+    }
+    #compareGo h2 {
+      font-size: 20px;
+      margin: 6px 0 14px;
+    }
+    #compareGo .gsnote {
+      color: #526b61;
+    }
+    #compareGo::backdrop {
+      background: #10271fcc;
+    }
   </style>
   <header>
     <div class="logo" onclick="backHome()"><i class="mark"></i>棋室</div>
@@ -966,6 +1034,18 @@
   </div>
   <article id="home">
     <section id="lead"></section>
+    <div style="text-align: right; margin-top: 10px">
+      <a href="/products/go/studio">编课工作台 · 本地草稿 ↗</a>
+    </div>
+    <details id="studyMap">
+      <summary>
+        小目低挂 · 专题研习<small
+          >从同一局面看分歧　／　对照结果　／　遮图自测</small
+        >
+      </summary>
+      <div id="studyTree"></div>
+    </details>
+
     <div class="sectiontitle">
       <h2>接着练什么</h2>
       <small>按浏览与答题记录推荐</small>
@@ -1318,6 +1398,7 @@ SOFTWARE.</pre
       >
     </details>
   </footer>
+  <dialog id="compareGo" aria-label="棋形对照"></dialog>
   <script>
     const edition = null; /*GO_CATALOG*/
     const catalog = edition.items;
@@ -2726,26 +2807,24 @@ SOFTWARE.</pre
         whole,
       };
     }
-    const atlas = catalog
-      .slice(10)
-      .map((x) => ({
-        ...study(
-          x.category,
-          x.title,
-          x.black.join(" "),
-          x.white.join(" "),
-          x.first,
-          x.moves.join(" "),
-          x.focus,
-          x.question,
-          x.why,
-          x.video?.seconds || 0,
-          x.whole,
-        ),
-        topic: x.topic,
-        steps: x.steps,
-        video: x.video,
-      }));
+    const atlas = catalog.slice(10).map((x) => ({
+      ...study(
+        x.category,
+        x.title,
+        x.black.join(" "),
+        x.white.join(" "),
+        x.first,
+        x.moves.join(" "),
+        x.focus,
+        x.question,
+        x.why,
+        x.video?.seconds || 0,
+        x.whole,
+      ),
+      topic: x.topic,
+      steps: x.steps,
+      video: x.video,
+    }));
     let studyId = 10,
       ply = 0,
       quizAtlas = false,
@@ -2786,8 +2865,200 @@ SOFTWARE.</pre
         ? "<small>本题按图中条件判断。</small>"
         : "";
     }
+    const pairsGo = [
+      {
+        title: "都走长，为什么结果不同？",
+        ids: [1, 2],
+        at: 7,
+        stop: 8,
+        tip: "找一找：右边哪颗白子不见了？两图都走 Q15 长，但下方的空间不同。",
+        notes: [
+          "白 R9 已经接应。黑 P15 压，白仍可向中腹走。",
+          "白第 6 手在别处。黑 R10 逼住，白 R12 与黑 R10 之间只剩 R11。",
+        ],
+        source: "P08 · 48:36",
+        part: 8,
+        time: 2916,
+      },
+      {
+        title: "白脱先后，长还是扳？",
+        ids: [2, 3],
+        at: 7,
+        stop: 8,
+        tip: "同一局面，白第 8 手决定右边还能不能拆开。",
+        notes: [
+          "照样在 Q15 长，黑 R10 逼住，白再想向下拆就局促了。",
+          "先在 S16 扳，黑 S17 应，白回到 R9 拆。扳是为了抽身，不是继续在角上纠缠。",
+        ],
+        source: "P08 · 49:58",
+        part: 8,
+        time: 2998,
+      },
+      {
+        title: "二间跳后，白还照搬拆二吗？",
+        ids: [19, 20],
+        at: 3,
+        stop: 4,
+        tip: "黑第三手在 N17，已不是 P16 小尖。先看上边留下的空隙。",
+        notes: [
+          "白 O16 凌空点，迫使黑选择应法。这里只摆到分歧，并非定型。",
+          "白 R12 拆，黑 R16 尖顶、白 Q15 长、黑 R10 夹。比较右边的活动空间。",
+        ],
+      },
+    ];
+    function goFork(ids, d = 0) {
+      const a = catalog[ids[0]];
+      let h = "";
+      while (
+        d < a.moves.length &&
+        ids.every((i) => catalog[i].moves[d] === a.moves[d])
+      ) {
+        const m = a.moves[d];
+        h +=
+          (h ? " → " : "") +
+          ink((a.first + d) % 2) +
+          (d + 1) +
+          " " +
+          (m === "elsewhere" ? "脱先" : m);
+        d++;
+      }
+      const groups = new Map();
+      let ends = "";
+      for (const i of ids) {
+        const m = catalog[i].moves[d];
+        if (!m) ends += btn(courses[i][1], `room(${i})`);
+        else {
+          if (!groups.has(m)) groups.set(m, []);
+          groups.get(m).push(i);
+        }
+      }
+      const rest =
+        ends +
+        [...groups.values()]
+          .map((g) =>
+            g.length === 1
+              ? btn(
+                  (catalog[g[0]].moves[d] === "elsewhere"
+                    ? "脱先"
+                    : catalog[g[0]].moves[d]) +
+                    " · " +
+                    courses[g[0]][1],
+                  `goBranch(${g[0]},${d})`,
+                )
+              : goFork(g, d),
+          )
+          .join("");
+      return h
+        ? `<details ${d === 2 ? "open" : ""}><summary>${h}</summary>${rest}</details>`
+        : rest;
+    }
+    function goBranch(id, at) {
+      room(id);
+      if (id < 5) jump(at);
+      else atlasJump(at);
+    }
+    function goTree() {
+      const root = [],
+        fixed = [];
+      catalog.forEach((x, i) => {
+        if (x.topic !== "小目低挂" || !["joseki", "study"].includes(x.kind))
+          return;
+        if (
+          !x.black.length &&
+          !x.white.length &&
+          !x.first &&
+          x.moves[0] === "Q17" &&
+          x.moves[1] === "R15"
+        )
+          root.push(i);
+        else fixed.push(i);
+      });
+      return (
+        `<p>先看黑第 3 手。P16 小尖、O16 小飞、N17 二间跳和 R16 尖顶，白棋应法不同。</p>` +
+        pairsGo.map((x, i) => btn(x.title, `compareGoPair(${i},0)`)).join("") +
+        `<p>按手顺找分歧 · ${root.length} 条</p>` +
+        (root.length ? goFork(root) : "") +
+        `<p>另有起始配置 · ${fixed.length} 条</p><small>图上已有棋子或先后手不同，单独摆，不拼接进主线。</small><br>` +
+        fixed.map((i) => btn(courses[i][1], `room(${i})`)).join("") +
+        `<p>不看答案，白下一手怎么走？</p>` +
+        btn("有接应 · 练习", "room(9)") +
+        btn("脱先后 · 练习", "room(8)")
+      );
+    }
+    function pairSvg(i, k, from) {
+      const a = catalog[i],
+        b = i >= 10 ? atlas[i - 10].hist[k] : blank();
+      if (i < 5)
+        lines[i].slice(0, k).forEach((p, j) => {
+          if (p >= 0) b[p] = 1 + (j % 2);
+        });
+      let svg =
+        '<svg viewBox="0 0 240 288" role="img" aria-label="右上角棋形"><rect width="240" height="288" rx="6" fill="#eac789"/>';
+      for (let x = 12; x <= 228; x += 24)
+        svg += `<path stroke="#75542e" stroke-width=".7" d="M${x} 12V288"/>`;
+      for (let y = 12; y <= 276; y += 24)
+        svg += `<path stroke="#75542e" stroke-width=".7" d="M0 ${y}H228"/>`;
+      for (let p = 0; p < 361; p++) {
+        if (!b[p]) continue;
+        const x = ((p % 19) - 9) * 24 + 12,
+          y = Math.floor(p / 19) * 24 + 12,
+          j = a.moves.slice(0, k).lastIndexOf(nameOf(p)),
+          mark = j >= from;
+        svg += `<circle cx="${x}" cy="${y}" r="10.7" fill="${b[p] === 1 ? "#222" : "white"}" stroke="${mark ? "#b0412c" : "#805d36"}" stroke-width="${mark ? 1.8 : 0.5}"/>`;
+        if (mark)
+          svg += `<text x="${x}" y="${y + 4}" text-anchor="middle" fill="${b[p] === 1 ? "white" : "#222"}" font-size="12">${j + 1}</text>`;
+      }
+      return svg + "</svg>";
+    }
+    function compareGoPair(p, stage) {
+      stop();
+      const d = $("compareGo"),
+        q = pairsGo[p];
+      d.innerHTML =
+        btn("关闭", "$('compareGo').close()") +
+        `<h2>${q.title}</h2>` +
+        ["起始局面", "分歧一手", "看后续"]
+          .map((t, j) => btn(t, `compareGoPair(${p},${j})`, j === stage))
+          .join("") +
+        `<p>${q.tip}</p><div class="twins">` +
+        q.ids
+          .map((id, j) => {
+            const a = catalog[id],
+              k = [q.at, q.stop, a.moves.length][stage];
+            return (
+              `<div><strong>${stage ? a.title : p === 0 ? (j ? "白已脱先" : "白有接应") : "路线 " + (j ? "乙" : "甲")}</strong>` +
+              pairSvg(id, k, q.at) +
+              `<p>${stage === 2 ? q.notes[j] : stage ? "白 " + a.moves[k - 1] : "轮白走。先在心里选一个点。"}</p>` +
+              btn(
+                "从这里跟摆",
+                `$('compareGo').close();goBranch(${id},${q.at})`,
+              ) +
+              "</div>"
+            );
+          })
+          .join("") +
+        "</div>" +
+        (q.source
+          ? `<a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1Ty4y1k7kk?p=${q.part}&t=${q.time}">课堂对照 · ${q.source} ↗</a>`
+          : "<small>据课程棋谱对比，非引擎评估。</small>") +
+        row(
+          btn("下一组对照", `compareGoPair(${(p + 1) % pairsGo.length},0)`),
+          btn(
+            "遮图自测",
+            `$('compareGo').close();${p === 2 ? "room(19);atlasJump(3,true)" : p ? "room(8)" : "room(9)"}`,
+          ),
+        );
+      if (!d.open) d.showModal();
+      d.scrollTop = 0;
+    }
     function branchMenu() {
       return (
+        row(
+          btn(
+            "棋形对照",
+            `compareGoPair(${cid() >= 19 && cid() <= 24 ? 2 : cid() === 1 ? 0 : 1},0)`,
+          ),
+        ) +
         `<details style="margin:12px 0"><summary>小目低挂 · 变化目录</summary>` +
         [
           ["小尖与尖顶", [0, 1, 2, 3, 4, 18]],
@@ -3815,6 +4086,7 @@ SOFTWARE.</pre
           if (!Number.isInteger(p) || p < -1 || p > 360 || !place(p)) break;
       }
     } catch {}
+    $("studyTree").innerHTML = goTree();
     backHome();
     if (
       typeof location !== "undefined" &&
