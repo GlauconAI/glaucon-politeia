@@ -47,6 +47,37 @@ it("retains independent errors and distinguishes a hinted attempt from an indepe
     ),
   ).toEqual([1, true, true, false, 1, 1]);
 });
+it("requires a real remote move for tenuki and restores the original match", () => {
+  expect(
+    exercise(
+      `place(pt('K10'));place(pt('C4'));room(3);jump(7);fromHere();startDrill(1);let held=drill.setup;setAway(pt('R9'));let denied=drill.away===null;setAway(pt('D4'));startDrill(1);let anchor=[...moves];undo();let count=moves.length;returnLesson();[held,denied,anchor.includes(-1),count,n,moves.map(nameOf)]`,
+    ),
+  ).toEqual([true, true, false, 7, 7, ["K10", "C4"]]);
+});
+it("preserves setup stones without synthesizing a historical move order", () => {
+  expect(
+    exercise(
+      `room(7);fromHere();startDrill(0);[moves.length,boards[0].filter(Boolean).length,botTurn()]`,
+    ),
+  ).toEqual([0, 6, false]);
+});
+it("round trips an off-book board and rejects corrupt continuations", () => {
+  expect(
+    exercise(
+      `room(0);jump(4);startLab();onLesson(pt('D4'));fromHere();startDrill(1);returnLesson();[n,sandbox.moves.map(nameOf)]`,
+    ),
+  ).toEqual([4, ["D4"]]);
+  expect(() =>
+    exercise(`openDrill({id:0,ply:2,extra:[],side:0,tail:[pt('Q17')]},true)`),
+  ).toThrow("illegal replay");
+});
+it("previews only the matching continuation during sparring", () => {
+  expect(
+    exercise(
+      "room(3);jump(7);fromHere();setAway(pt('D4'));startDrill(1);let a=matchCourse().gh.map(x=>nameOf(x[0]));place(pt('S16'));place(pt('Q4'));[a,matchCourse()] ",
+    ),
+  ).toEqual([["S16", "S17", "R9"], null]);
+});
 it("pins both sides of the cache contract to the shipped model bytes", () => {
   const route = readFileSync("app/products/go/route.ts", "utf8");
   for (let i = 0; i < 6; i++) {
