@@ -99,6 +99,25 @@ it("keeps saved attempts isolated and discards stale reviews", () => {
     ),
   ).toEqual(["Q4", ["D4"], null]);
 });
+it("replays all study branches and restores a saved ply without touching the game", () => {
+  expect(
+    exercise(
+      `place(pt('D4'));for(let k=10;k<courses.length;k++){room(k);const a=chapter();for(const p of a.seq)tap(p);if(ply!==a.seq.length)throw Error(a.title);backHome();room(k,true);if(ply!==a.seq.length)throw Error('resume')}[atlas.length,courses.length,moves.map(nameOf)]`,
+    ),
+  ).toEqual([18, 28, ["D4"]]);
+});
+it("accepts reflected edge solutions, keeps captures and separates corner turns", () => {
+  expect(
+    exercise(
+      `room(10);tap(pt('T7'));tap(pt('T13'));tap(pt('T12'));const k=ply;room(12);tap(pt('T15'));const z=chapter().hist[1][pt('T15')];room(13);tap(pt('T15'));[k,z,chapter().hist[1][pt('T15')],atlas[12].hist[13][pt('Q16')]]`,
+    ),
+  ).toEqual([3, 1, 2, 0]);
+});
+it("does not display imported analysis for a different move", () => {
+  expect(() =>
+    exercise(`parseDeep({game:gameData(0),positions:[]},1)`),
+  ).toThrow("game");
+});
 it("ships the analysis protocol without changing model inputs", () => {
   const raw = Array.from({ length: 6 }, (_, i) =>
     readFileSync(`go-assets/engine-${i}.dat`, "utf8"),
