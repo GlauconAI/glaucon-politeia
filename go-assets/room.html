@@ -974,7 +974,7 @@
     <section id="library">
       <div class="sectiontitle">
         <h2>棋室目录</h2>
-        <small>定式 · 布局 · 复习</small>
+        <small>定式 · 布局 · 中盘 · 手筋 · 死活 · 复习</small>
       </div>
       <div class="search">
         <input
@@ -1639,6 +1639,7 @@ SOFTWARE.</pre
               ? "白该长，还是扳？"
               : "小尖之后，怎么拆？",
         ) +
+        (hint ? branchMenu() : "") +
         forkOptions() +
         row(...labels.map((x, i) => btn(x, `route(${i})`, i === line))) +
         row(
@@ -1861,12 +1862,186 @@ SOFTWARE.</pre
       report = null;
       msg = "";
     }
+    function continuation(i, line) {
+      const h = boards.slice(0, i + 1),
+        pv = [];
+      for (const s of line.slice(0, 8)) {
+        if (s === "pass") {
+          if (!pv.length) pv.push(-1);
+          break;
+        }
+        if (typeof s !== "string" || !/^[A-HJ-T](1[0-9]|[1-9])$/.test(s)) break;
+        const p = pt(s),
+          next = trial(p, 1 + ((i + pv.length) % 2), h);
+        if (!next || pv.includes(p) || boards[i][p]) break;
+        pv.push(p);
+        h.push(next);
+        if (h.at(-2).some((z, k) => z && !next[k])) break;
+      }
+      return pv;
+    }
+    function alternatives(i, options) {
+      return options
+        .slice(0, 12)
+        .filter((m) => m.visits > 0 && Number.isFinite(m.scoreLead))
+        .map((m) => {
+          const p = m.x < 0 || m.y < 0 || m.y >= 19 ? -1 : 19 * m.y + m.x;
+          return {
+            pv: continuation(i, [p < 0 ? "pass" : nameOf(p), ...m.pv.slice(1)]),
+            visits: m.visits,
+            lead: m.scoreLead,
+          };
+        })
+        .filter((c) => c.pv.length)
+        .slice(0, 3);
+    }
+    function gameData(turn) {
+      return { format: "go-review-1", turn, initial: boards[0], moves };
+    }
+    function downloadPosition() {
+      const el = document.createElement("a"),
+        url = URL.createObjectURL(
+          new Blob([JSON.stringify(gameData(report.i))], {
+            type: "application/json",
+          }),
+        );
+      el.download = `position-${report.i + 1}.json`;
+      el.href = url;
+      el.click();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+    }
+    function parseDeep(d, i) {
+      if (
+        JSON.stringify(d.game) !== JSON.stringify(gameData(i)) ||
+        d.positions.length !== 2
+      )
+        throw Error("game");
+      return d.positions.map((a, j) => {
+        if (
+          !Number.isFinite(a.win) ||
+          a.win < 0 ||
+          a.win > 1 ||
+          !Number.isFinite(a.lead) ||
+          !Number.isSafeInteger(a.visits) ||
+          a.area.length !== 361 ||
+          !a.area.every((x) => Number.isFinite(x) && Math.abs(x) <= 1.01)
+        )
+          throw Error("data");
+        const choices = a.choices
+          .slice(0, 3)
+          .map((c) => {
+            if (
+              !Number.isFinite(c.lead) ||
+              !Number.isSafeInteger(c.visits) ||
+              !Array.isArray(c.line)
+            )
+              throw Error("move");
+            return {
+              lead: c.lead,
+              visits: c.visits,
+              pv: continuation(i + j, c.line),
+            };
+          })
+          .filter((c) => c.pv.length);
+        if (!j && !choices.length) throw Error("empty");
+        return {
+          win: a.win,
+          lead: a.lead,
+          area: a.area,
+          visits: a.visits,
+          choices,
+          pv: choices[0]?.pv || [],
+        };
+      });
+    }
+    async function importDeep(file) {
+      const r = report,
+        i = r.i;
+      if (!file) return;
+      try {
+        if (file.size > 150000) throw Error();
+        const d = JSON.parse(await file.text());
+        if (report !== r || r.i !== i) return;
+        r.deep = parseDeep(d, i);
+        r.view = 1;
+        r.choice = 0;
+        r.notice = "已载入本机结果 · 曲线与排名仍用 B10";
+      } catch {
+        r.notice = "无法核对棋局和手数，请选当前手的分析结果。";
+      }
+      if (report === r) render();
+    }
+    function evalPlot(r, i) {
+      const pts = r.data.slice(r.start, r.cursor),
+        x = (j) => (300 * j) / (pts.length - 1),
+        y = (a) => 5 + 50 * (1 - a.win);
+      return `<div style="margin:10px 0"><small>黑胜率 · B10　${r.start} — ${r.cursor - 1} 手　拖动定位</small><svg viewBox="0 0 300 60" style="width:100%;display:block;max-height:86px" preserveAspectRatio="none" aria-label="黑胜率曲线"><path d="M0 30H300" stroke="#b7c2ba" stroke-dasharray="3 3"/><polyline points="${pts.map((a, j) => x(j) + "," + y(a)).join(" ")}" fill="none" stroke="#126a58" stroke-width="2"/><circle cx="${x(i + 1 - r.start)}" cy="${y(r.data[i + 1])}" r="3.5" fill="#b2402d"/></svg><input type=range style="width:100%;accent-color:#176b56" aria-label="定位到第几手" min="${r.start + 1}" max="${r.cursor - 1}" value="${i + 1}" onchange="selectPly(Number(this.value)-1)"></div>`;
+    }
+    function related(i) {
+      const b = boards[i];
+      if (i % 2 !== 1) return "";
+      const has = (s, z) => coords(s).every((p) => b[p] === z);
+      let id = -1,
+        text = "";
+      if (
+        has("Q17 P16 L17 R16", 1) &&
+        has("R15 R12", 2) &&
+        has("Q15 S16", 0) &&
+        b[pt("R9")] !== 1
+      ) {
+        id = b[pt("R9")] === 2 ? 1 : 3;
+        text =
+          id === 1
+            ? "右边已有接应。对照白长，看看黑压后还剩多少空间。"
+            : "右边少一颗接应。对比先扳和直接长，留意黑能否逼住。";
+      } else if (has("Q17 N17", 1) && has("R15", 2) && has("O16 R12", 0)) {
+        id = 19;
+        text = "上方黑棋是二间跳，试试凌空点。";
+      } else if (has("O16 Q17", 1) && has("R15", 2) && has("R12", 0)) {
+        id = 14;
+        text = "黑小飞后，先看右边能不能拆二。";
+      }
+      return id < 0
+        ? ""
+        : `<p>${text}</p><small>局部相似，不代表全局首选。</small>` +
+            row(
+              btn(
+                "相关课程 · " + courses[id][1],
+                `room(${id});${id < 5 ? "jump(7)" : "atlasJump(chapter().focus,true)"}`,
+              ),
+            );
+    }
+    function studyReview(r, a, i) {
+      const choices = a.choices || [];
+      return (
+        row(
+          ...choices.map((c, k) =>
+            btn(
+              `${nameOf(c.pv[0])} · ${c.lead >= 0 ? "黑" : "白"}优 ${Math.abs(c.lead).toFixed(1)}`,
+              `report.choice=${k};report.view=1;render()`,
+              r.view === 1 && k === (r.choice || 0),
+            ),
+          ),
+        ) +
+        related(i) +
+        evalPlot(r, i) +
+        `<details><summary>Mac 本机深度分析 · 文件交换</summary><small>导出含整盘手顺的 JSON，用已配置的本机分析器打开，再导入生成的 B18 结果。仅替换当前手的对照，不上传文件。</small>` +
+        row(
+          btn("导出当前手", "downloadPosition()"),
+          btn("导入结果", "document.getElementById('deepFile').click()"),
+          r.deep ? btn("还原 B10", "report.deep=null;selectPly(report.i)") : "",
+        ) +
+        `<input hidden type=file id=deepFile accept=".json" onchange="importDeep(this.files[0])"></details>`
+      );
+    }
+
     function analyzeGame() {
       if (busy || moves.length <= floorPly() || drill?.setup) return;
       msg = "";
       const start = floorPly();
       report = {
         start,
+        depth: visits,
         data: [],
         cursor: start,
         view: 0,
@@ -1886,7 +2061,7 @@ SOFTWARE.</pre
         review: true,
         moves: moves.slice(0, i),
         boards: boards.slice(Math.max(0, i - 2), i + 1),
-        visits: 24,
+        visits: r.depth,
       });
     }
     function ranked(r) {
@@ -1935,7 +2110,8 @@ SOFTWARE.</pre
         }
         break;
       }
-      r.data[i] = { ...a, pv, visits: o.visits };
+      const choices = alternatives(i, o.moves);
+      r.data[i] = { ...a, choices, pv: choices[0]?.pv || pv, visits: o.visits };
       r.cursor++;
       if (r.i == null && i > r.start) r.i = r.start;
       if (r.cursor > moves.length) {
@@ -1955,7 +2131,14 @@ SOFTWARE.</pre
       }
     }
     function selectPly(i, view = 0) {
-      Object.assign(report, { i, view, chosen: true, notice: "" });
+      Object.assign(report, {
+        i,
+        view,
+        chosen: true,
+        notice: "",
+        choice: 0,
+        deep: i === report.i ? report.deep : null,
+      });
       render();
     }
     function saveCard() {
@@ -1964,7 +2147,7 @@ SOFTWARE.</pre
         c = {
           board: boards[i],
           side: i % 2,
-          best: r.data[i].pv[0],
+          best: (r.deep?.[0] || r.data[i]).pv[0],
           actual: moves[i],
         };
       const rest = cards().filter(
@@ -2049,7 +2232,12 @@ SOFTWARE.</pre
       const i = r.i,
         done = r.cursor > moves.length;
       const bar =
-        head("B10　/　浏览器本地 · 中国规则贴 7.5", "AI 复盘") +
+        head(
+          r.deep
+            ? "B18 / 导入文件 · 仅当前手"
+            : "B10　/　浏览器本地 · 中国规则贴 7.5",
+          "AI 复盘",
+        ) +
         row(
           btn("返回对局", "closeReport();render()"),
           done
@@ -2062,8 +2250,9 @@ SOFTWARE.</pre
         $("legend").textContent = "分析起始局面";
         return bar;
       }
-      const a = r.data[i],
-        b = r.data[i + 1],
+      const a = r.deep?.[0] || r.data[i],
+        b = r.deep?.[1] || r.data[i + 1],
+        shown = a.choices?.[r.choice || 0]?.pv || a.pv,
         loss = swing(a, b, i),
         best = a.pv[0],
         idx = r.view === 1 ? i : i + 1;
@@ -2071,7 +2260,7 @@ SOFTWARE.</pre
         boards[idx],
         {},
         r.view === 1
-          ? a.pv.flatMap((p, k) =>
+          ? shown.flatMap((p, k) =>
               p < 0 ? [] : [[p, 1 + ((i + k) % 2), k + 1]],
             )
           : [],
@@ -2097,7 +2286,8 @@ SOFTWARE.</pre
             btn(t, `selectPly(${i},${k})`, r.view === k),
           ),
         ) +
-        `<p class=hot>AI 参考　${a.pv.map(nameOf).join(" → ") || "暂无合法候选"}</p>` +
+        `<p class=hot>AI 参考　${shown.map(nameOf).join(" → ") || "暂无合法候选"}</p>` +
+        studyReview(r, a, i) +
         row(
           btn("上一手", `selectPly(${i - 1})`, false, i <= r.start),
           btn("下一手", `selectPly(${i + 1})`, false, i >= r.cursor - 2),
@@ -2122,7 +2312,7 @@ SOFTWARE.</pre
               ),
             )
           : "<p>已分析范围暂无明显回落</p>") +
-        `<small>每局面目标 24 次访问 · 当前 ${a.visits} / ${b.visits} 次。浅搜仅供比较。</small>`
+        `<small>${r.deep ? "B18 · 当前手前后" : "B10 每局面目标 " + r.depth + " 次访问 · 当前"} ${a.visits} / ${b.visits} 次。估值仅供比较。</small>`
       );
     }
     function ai() {
@@ -2160,6 +2350,7 @@ SOFTWARE.</pre
             !!busy || !cards().length,
           ),
         ) +
+        `<small>复盘沿用下方搜索深度 · 当前目标 ${visits} 次访问 / 局面</small>` +
         (!drill && savedDrill
           ? row(btn("继续上次陪练", "resumeDrill()", false, !!busy))
           : "") +
@@ -2265,7 +2456,7 @@ SOFTWARE.</pre
         "少了白 R9，换个次序",
       ];
     lines.push("Q17 R15 R16 Q15 O17 R11".split(" ").map(pt));
-    let aid = [2, 0, 2, 2],
+    let aid = [2, 0, 2, 2, 0, 2],
       once = false;
     function level(v) {
       stop();
@@ -2365,7 +2556,11 @@ SOFTWARE.</pre
       ["D16", "D4", "O17"],
     ];
     const full = () =>
-      !!sandbox || mode === 3 || mode === 2 || (mode === 0 && wide);
+      (mode === 5 && (chapter().whole || studyId < 14)) ||
+      !!sandbox ||
+      mode === 3 ||
+      mode === 2 ||
+      (mode === 0 && wide);
     function showAll() {
       sandbox = null;
       stop();
@@ -2526,6 +2721,401 @@ SOFTWARE.</pre
       }
       return null;
     }
+    // Append-only directory IDs; an initial diagram is not fictitious move history.
+    const coords = (s) => (s.trim() ? s.split(" ").map(pt) : []);
+    function study(
+      cat,
+      title,
+      black,
+      white,
+      first,
+      path,
+      focus,
+      question,
+      why,
+      stamp = 0,
+      whole = false,
+    ) {
+      const board = blank();
+      for (const [k, s] of [black, white].entries())
+        for (const p of coords(s)) board[p] = 1 + k;
+      const seq = coords(path),
+        hist = [board];
+      for (const [k, p] of seq.entries()) {
+        const next = trial(p, 1 + ((first + k) % 2), hist);
+        if (!next) throw Error(title + ": " + nameOf(p));
+        hist.push(next);
+      }
+      return {
+        cat,
+        title,
+        first,
+        seq,
+        hist,
+        focus,
+        question,
+        why,
+        stamp,
+        whole,
+      };
+    }
+    const edgeB = "S13 S12 S11 S10 S9 S8 S7",
+      edgeW = "S15 S14 R13 R12 R11 R10 R9 R8 R7 S6 S5 Q14 Q6",
+      cornerB = "S19 S18 S17 S16 S15",
+      cornerW = "R19 R18 R17 R16 R15 S14 R13",
+      low = "小目低挂",
+      atlas = [
+        study(
+          "死活",
+          "二线型 · 边上七子，黑先",
+          edgeB,
+          edgeW,
+          0,
+          "T13 T7 T8",
+          0,
+          "两端都没封。黑先，怎样保证眼位？",
+          "先在一头立。白从另一头扳入，黑紧贴挡住，中间留下四个连续空点。直四可分成两眼。上下对称，先立另一头也行。",
+          89,
+        ),
+        study(
+          "死活",
+          "二线型 · 边上七子，白先",
+          edgeB,
+          edgeW,
+          1,
+          "T13 T12 T7 T8 T10",
+          0,
+          "换白先。如何让黑棋只剩一眼？",
+          "两头分别扳入，黑若都挡，眼位缩成直三。再点正中，两边不能同时成眼。对称方向也成立。",
+          119,
+        ),
+        study(
+          "死活",
+          "二线型 · 角上五子，黑先",
+          cornerB,
+          cornerW,
+          0,
+          "T15",
+          0,
+          "靠角的一端天然封住。另一端该怎么处理？",
+          "黑立住开放的一端，角内留出四个连续空点。不要照搬边上七子的长度。此为标准型推演。",
+          1694,
+        ),
+        study(
+          "死活",
+          "二线型 · 角上五子，白先",
+          cornerB,
+          cornerW,
+          1,
+          "T15 T16 T18",
+          0,
+          "白先，先缩眼还是直接点进去？",
+          "先从开口一端缩眼。黑挡后角内只剩直三，点在中间。若外面有断点、虎口或封口，要重新数气。",
+          1704,
+        ),
+        study(
+          "定式",
+          "小飞 · 先拆再长",
+          "",
+          "",
+          0,
+          "Q17 R15 O16 R12 R16 Q15 L17 R9",
+          3,
+          "黑小飞，比小尖多走了一路。白怎样取得根据？",
+          "白先拆二，黑尖顶则长。黑向上边拆，白再往下拆。对比小尖，注意黑第三手的位置。",
+          360,
+        ),
+        study(
+          "中盘",
+          "低位重复与挂角",
+          "Q17 O16 Q4",
+          "R15",
+          1,
+          "R12 R16 Q15 L17 R6 R3 S4 O3 Q8",
+          4,
+          "右边已经有低位白子，面对右下小目还要继续低拆吗？",
+          "白先挂角，借右下的交换再向中间跳。若一路沿三线平铺，边上虽然连起来，却不容易向中腹发展。",
+          660,
+          true,
+        ),
+        study(
+          "手筋",
+          "小飞后遭夹 · 跨断",
+          "Q17",
+          "R15",
+          0,
+          "O16 R12 R16 Q15 R10 M17 K17 P17 P16 Q16 R17 O17 N16 N17 M16 Q18",
+          7,
+          "黑选择夹击。白能否借上边薄味反击？",
+          "白先在 P17 跨，再从 Q16 切开。跟到最后，观察 Q17 一带的黑棋如何与外面断开。这个反击依赖周围配置。",
+          880,
+        ),
+        study(
+          "手筋",
+          "托虎之前先看征子",
+          "",
+          "",
+          0,
+          "Q17 R15 O16 R17 R18 Q16 P17 R11",
+          3,
+          "白想在角上借力，动手前要先查什么？",
+          "先查外面的征子。这里演示托、虎与向右拆的简明线；若黑从 S17 拐，征子方向就会影响能否这么走。",
+        ),
+        study(
+          "中盘",
+          "大飞后脱先 · 逼与拆",
+          "R16 Q15 R11",
+          "P17 M17",
+          0,
+          "K17 R18 G17",
+          0,
+          "白没有在上边继续补。黑先抢哪一边？",
+          "黑先逼住上边两颗白子，白进角后，黑再向左拆。这里保留局部起始配置，不猜脱先位置。",
+          0,
+          true,
+        ),
+        study(
+          "定式",
+          "二间跳 · 凌空点",
+          "",
+          "",
+          0,
+          "Q17 R15 N17 O16",
+          3,
+          "黑从小目拆到 N17。白怎样利用两子之间的距离？",
+          "白 O16 凌空点，先让黑表态。和小飞不同，直接拆二会给黑尖顶再夹的机会。",
+        ),
+        study(
+          "定式",
+          "二间跳 · 照搬拆二的代价",
+          "",
+          "",
+          0,
+          "Q17 R15 N17 R12 R16 Q15 R10",
+          3,
+          "白还是拆二，黑怎样利用上边配置？",
+          "黑先尖顶，白长后黑从下方夹。回到第三手，比较白 O16 点与 R12 拆的区别。",
+        ),
+        study(
+          "定式",
+          "凌空点 · 挡住后托虎",
+          "",
+          "",
+          0,
+          "Q17 R15 N17 O16 O17 R17 R18 Q16 P17 Q10",
+          5,
+          "黑挡住，白如何在角边安定？",
+          "白先托再虎，借角上交换后向下展开。比较黑直接尖顶时，白棋需要照顾哪一侧。",
+          1080,
+        ),
+        study(
+          "定式",
+          "凌空点 · 尖顶后的选择",
+          "",
+          "",
+          0,
+          "Q17 R15 N17 O16 R16 Q16 R17 O17 Q15 Q14 P15 R14 P16 R11 M16",
+          5,
+          "黑尖顶之后，白怎样切开？",
+          "白 Q16 先切。走到黑 P16 时，白 Q16 被提；观察上边两颗白子和右边白棋的安危。这是分歧示例，不是唯一正解。",
+        ),
+        study(
+          "手筋",
+          "凌空点 · 靠压后挖",
+          "",
+          "",
+          0,
+          "Q17 R15 N17 O16 Q15 Q16 P16 R16 P17 Q14 P15 R17",
+          5,
+          "黑从另一侧靠压，能否利用接触点？",
+          "白在 Q16 挖。黑若从外侧打，白先接住右边，再借 Q14 打吃。观察右上角的归属变化。",
+        ),
+        study(
+          "手筋",
+          "托虎后黑打吃 · 转身夹击",
+          "",
+          "",
+          0,
+          "Q17 R15 N17 O16 O17 R17 R18 Q16 S17 P17 R16 Q18 R17 O18 Q15 P16 R14 L17 N18 N16",
+          11,
+          "黑以打吃代替连接。白要惯性粘住吗？",
+          "白转到 Q18，随后借外侧交换安定。注意 R17 发生提子和复用，分步看比叠在一张图上更清楚。",
+        ),
+        study(
+          "定式",
+          "特殊配置 · 尖顶与罩",
+          "Q17 R11 Q4",
+          "R15",
+          0,
+          "R16 Q15 O16 R13 O14",
+          0,
+          "右边已有黑棋，白能舒展地拆二吗？",
+          "黑尖顶，白长。黑跳后白只能窄拆，黑再从外面罩住。先看 R11，再判断通常拆边的空间还在不在。",
+          0,
+          true,
+        ),
+        study(
+          "中盘",
+          "特殊配置 · 反夹与安定",
+          "Q17 O16 R10 R4 P3",
+          "R15 R12",
+          1,
+          "M17 R16 Q15 O17 P12",
+          0,
+          "右下已有黑棋配合，白被夹后怎样转身？",
+          "白从上方反夹，黑尖顶后白长。黑补上边，白再向中腹跳。看全盘，不孤立评价右边一块。",
+          0,
+          true,
+        ),
+        study(
+          "手筋",
+          "托虎的反例 · 征子方向",
+          "Q17 O16 C4 E3",
+          "R15 D16 Q4 R17",
+          0,
+          "R18 Q16 S17 P17 R16 Q18 R17 P16 Q15 P15 O15 O17 N16 N15 N17",
+          0,
+          "给定外围，黑能否从外侧拐？",
+          "白已托在 R17，黑先扳再从 S17 拐。先看右上角的切断，再沿征子方向检查外围。",
+          0,
+          true,
+        ),
+      ];
+    let studyId = 10,
+      ply = 0,
+      quizAtlas = false,
+      mirrored = false;
+    const chapter = () => atlas[studyId - 10];
+    function atlasJump(k, test = false) {
+      stop();
+      msg = "";
+      if (k === 0) mirrored = false;
+      quizAtlas = test;
+      ply = Math.min(chapter().seq.length, Math.max(0, k));
+      render();
+    }
+    function atlasTap(p) {
+      const a = chapter();
+      if (ply === a.seq.length) return;
+      if (studyId <= 11 && ply === 0) mirrored = p === pt("T7");
+      const key = atlasPoint(a.seq[ply]);
+      if (p !== key) {
+        msg = a.hist[ply][atlasPoint(p)]
+          ? "这里已有棋子。"
+          : "与本图示范不同。" + a.question;
+        render();
+        return;
+      }
+      const was = quizAtlas;
+      atlasJump(ply + 1);
+      if (was) {
+        msg = "命中示范落点，继续看对方的应手。";
+        render();
+      }
+    }
+    function atlasPoint(p) {
+      return mirrored && studyId <= 11 ? 342 - p + 2 * (p % 19) : p;
+    }
+    function quizExtra(test, help, done) {
+      return test || (!help && !done)
+        ? "<small>本题按图中条件判断。</small>"
+        : "";
+    }
+    function branchMenu() {
+      return (
+        `<details style="margin:12px 0"><summary>小目低挂 · 变化目录</summary>` +
+        [
+          ["小尖与尖顶", [0, 1, 2, 3, 4, 18]],
+          ["小飞与征子", [14, 16, 17, 27]],
+          ["二间跳与凌空点", [19, 20, 21, 22, 23, 24]],
+          ["外围配置", [15, 25, 26]],
+        ]
+          .map(
+            ([title, ids]) =>
+              `<p>${title}</p>` +
+              row(
+                ...ids.map((id) =>
+                  btn(courses[id][1], `room(${id})`, id === cid()),
+                ),
+              ),
+          )
+          .join("") +
+        "</details>"
+      );
+    }
+    function atlasPanel() {
+      const a = chapter(),
+        z = (a.first + ply) % 2,
+        done = ply === a.seq.length,
+        help = quizAtlas ? 0 : guideCount(),
+        gh = [],
+        nums = {},
+        pos = blank();
+      a.hist[ply].forEach((s, p) => (pos[atlasPoint(p)] = s));
+      a.seq.slice(0, ply).forEach((p, j) => (nums[atlasPoint(p)] = j + 1));
+      if (help)
+        for (let j = ply; j < a.seq.length; j++) {
+          const p = atlasPoint(a.seq[j]);
+          if (pos[p] || gh.some((x) => x[0] === p)) break;
+          gh.push([p, 1 + ((a.first + j) % 2), j + 1]);
+          if (help === 1 || a.hist[j].some((v, k) => v && !a.hist[j + 1][k]))
+            break;
+        }
+      draw(pos, nums, gh, ply ? atlasPoint(a.seq[ply - 1]) : -1);
+      $("where").textContent =
+        a.cat + "　/　" + (studyId < 14 ? "二线型" : low);
+      $("legend").textContent =
+        `${ply} / ${a.seq.length}　${done ? "结果图" : ink(z) + "先行 · 点棋盘试走"}${gh.length ? " · 虚子为示范" : ""}`;
+      const next =
+        studyId < 14
+          ? studyId ^ 1
+          : studyId === atlas.length + 9
+            ? 14
+            : studyId + 1;
+      const video = a.stamp
+        ? `<p><a target=_blank rel=noopener href="https://www.bilibili.com/video/${studyId < 14 ? "BV1rd4y167FX?p=2" : "BV1Ty4y1k7kk?p=7"}&t=${a.stamp}">对照课堂画面 · ${Math.floor(a.stamp / 60)}:${String(a.stamp % 60).padStart(2, "0")} ↗</a></p>`
+        : "";
+      return (
+        head(
+          a.cat + " · " + (studyId < 14 ? "二线型" : low),
+          quizAtlas ? "下一手在哪里？" : a.title,
+        ) +
+        guide(
+          a.question,
+          quizAtlas
+            ? "先自己选一个点。"
+            : help || done
+              ? a.why
+              : "点击棋盘，或用下一手查看。",
+        ) +
+        row(
+          btn("上一步", "atlasJump(ply-1)", false, !ply),
+          btn("下一手", "atlasJump(ply+1)", true, done),
+          btn("结果图", "atlasJump(chapter().seq.length)"),
+        ) +
+        row(
+          btn("全谱预演", "aid[5]=2;atlasJump(0)"),
+          btn("遮图自测", "atlasJump(chapter().focus,true)"),
+          btn(studyId < 14 ? "交换先后手" : "下一变化", `room(${next})`),
+        ) +
+        (quizAtlas
+          ? row(btn("看示范", "aid[5]=2;atlasJump(ply)"))
+          : tools() + video) +
+        quizExtra(quizAtlas, help, done) +
+        `<small>${studyId < 14 && !quizAtlas && (help || done) ? "标准型：外壁完整，无虎口、无外援。边上六死八活七看先；角上四死六活五看先。" : "据棋谱重绘 · 有提子时预演分段显示。"} 讲解为教学整理。</small>` +
+        (!quizAtlas && help && studyId >= 14 ? branchMenu() : "") +
+        row(
+          btn("回目录", "backHome()"),
+          studyId < 14
+            ? btn(
+                studyId < 12 ? "换到角上" : "换到边上",
+                `room(${studyId < 12 ? studyId + 2 : studyId - 2})`,
+              )
+            : "",
+        )
+      );
+    }
+
     const directory = [],
       courses = [
         [
@@ -2542,6 +3132,16 @@ SOFTWARE.</pre
         ["布局", "三连星", "乘法思维 星位 压长 大模样"],
         ["复习", "少了白 R9 怎么走？", "下一手 小目低挂 扳再拆 无接应"],
         ["复习", "下方已有接应", "下一手 白长 小目低挂 有接应"],
+        ...atlas.map((a, k) => [
+          a.cat,
+          a.title,
+          (k < 4 ? "死活 边角 标准型" : "小目低挂 定式") +
+            " " +
+            a.question +
+            a.why +
+            " " +
+            a.seq.map(nameOf).join(" "),
+        ]),
       ];
     let currentFilter = "全部",
       limit = 10,
@@ -2559,18 +3159,37 @@ SOFTWARE.</pre
       } catch {}
     };
     const cid = () =>
-      mode === 0 ? line : mode === 3 ? 5 + op : mode === 1 ? 8 + question : -1;
+      mode === 5
+        ? studyId
+        : mode === 0
+          ? line
+          : mode === 3
+            ? 5 + op
+            : mode === 1
+              ? 8 + question
+              : -1;
     function recordRoom() {
       if (onHome) return;
       let i = cid();
       if (i >= 0) {
         mem.recent = [i, ...mem.recent.filter((v) => v !== i)].slice(0, 8);
-        mem.pos[i] = mode === 0 ? n : mode === 3 ? at : qstep;
+        mem.pos[i] =
+          mode === 5 ? ply : mode === 0 ? n : mode === 3 ? at : qstep;
         remember();
       }
     }
     function room(id, resume = false) {
       let loc = resume ? mem.pos[id] || 0 : 0;
+      if (id >= 10) {
+        studyId = id;
+        ply = Number.isInteger(loc)
+          ? Math.max(0, Math.min(loc, chapter().seq.length))
+          : 0;
+        mirrored = quizAtlas = false;
+        aid[5] = 2;
+        tab(5);
+        return;
+      }
       stop();
       msg = "";
       if (id < 5) {
@@ -2610,9 +3229,9 @@ SOFTWARE.</pre
       homePaint();
     }
     function miniature(i) {
-      let full = i >= 5 && i < 8,
+      let full = i >= 10 || (i >= 5 && i < 8),
         l =
-          i === 7
+          i >= 10 || i === 7
             ? []
             : full
               ? paths[i - 5]
@@ -2625,7 +3244,11 @@ SOFTWARE.</pre
           y = Math.floor(p / 19);
         stones += `<circle cx="${x + 1}" cy="${y + 1}" r=".47" fill="${z ? "#fffcf2" : "#13271f"}" stroke="#53432e" stroke-width=".035"/>`;
       }
-      if (i === 7)
+      if (i >= 10)
+        atlas[i - 10].hist[atlas[i - 10].focus || 0].forEach((z, p) => {
+          if (z) dot(p, z - 1);
+        });
+      else if (i === 7)
         star.forEach((arr, z) => arr.forEach((pt1) => dot(pt(pt1), z)));
       else l.slice(0, i >= 8 ? 7 : l.length).forEach((p, j) => dot(p, j % 2));
       let grid = "";
@@ -2659,10 +3282,14 @@ SOFTWARE.</pre
             i === 8 + q ? (q ? 1 : 3) : 8 + q,
             "上次有误或用过提示，独立试一次",
           );
-      if (i < 5 || i >= 8) {
+      if (i >= 10) {
+        add(i < 14 ? i ^ 1 : i === 27 ? 14 : i + 1, "对照另一条变化");
+        add(i < 12 ? 12 : 10, "同样在二线，换边角或先手");
+        add(3, "回到白长与扳的分歧");
+      } else if (i < 5 || i >= 8) {
         add([1, 2, 3, 1, 0, 0, 0, 0, 3, 1][i], "对照相似棋形，看看接应差在哪");
         add(i === 8 || i === 1 ? 9 : 8, "遮掉手数，试走关键一步");
-        add(5, "从角上转到全盘，看星与小目");
+        add(10, "换一道死活，试试边上七子");
       } else {
         add(i === 5 ? 6 : 5, "对比两种布局的展开方向");
         add(i === 7 ? 6 : 7, "留意同一条边上的配合");
@@ -2678,7 +3305,7 @@ SOFTWARE.</pre
         .join("");
       searchRoom(false);
     }
-    const tabs4 = "全部 收藏 最近 定式 布局 复习".split(" "),
+    const tabs4 = "全部 收藏 最近 定式 布局 中盘 手筋 死活 复习".split(" "),
       items4 = [...courses, ...directory];
     function resetSearch() {
       currentFilter = "全部";
@@ -2781,7 +3408,7 @@ SOFTWARE.</pre
           (b, i) => (b.className = [4, 0, 3, 1, 2][i] === mode ? "on" : ""),
         );
       $("panel").innerHTML =
-        [lesson, review, ai, opening][mode]() +
+        [lesson, review, ai, opening, null, atlasPanel][mode]() +
         `<div id=note role=status>${msg}</div>` +
         (mode === 0 && hint && !sandbox ? contextNote() : "");
       $("book").hidden = !!sandbox || mode !== 0 || !hint;
@@ -3061,7 +3688,7 @@ SOFTWARE.</pre
       return mode === 1 ? orient : 0;
     }
     function mobileTools() {
-      if (report || drill?.setup) {
+      if (mode === 5 || report || drill?.setup) {
         $("assist").innerHTML = $("fast").innerHTML = "";
         return;
       }
@@ -3100,6 +3727,7 @@ SOFTWARE.</pre
           : tools();
     }
     function tap(p) {
+      if (mode === 5) return atlasTap(p);
       if (report && (!report.list || report.attempt !== null)) return;
       if (drill?.setup) return setAway(p);
       if (confirmTap && [1, 2].includes(mode) && pending !== p) {
