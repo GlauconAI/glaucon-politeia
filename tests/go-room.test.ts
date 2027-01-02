@@ -5,7 +5,13 @@ import { runInNewContext } from "node:vm";
 import { expect, it } from "vitest";
 
 const html = readFileSync("go-assets/room.html", "utf8");
-const script = html.split("<script>")[1].split("</script>")[0];
+import seed from "../go-assets/catalog.json";
+const script = html
+  .split("<script>")[1]
+  .split("</script>")[0]
+  .replace("null; /*GO_CATALOG*/", () =>
+    JSON.stringify({ revision: 0, items: seed }),
+  );
 // Run the shipped lesson logic with drawing stubbed. Browser tests cover the rendered board.
 function exercise(code: string) {
   const noop = () => {};

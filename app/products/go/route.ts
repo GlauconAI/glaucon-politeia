@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { readPublicCatalog } from "@/lib/go/read";
 import { canViewGo } from "../go-access";
 const hashes = [
   "1c7d92f8e0aae91f3aa5dfd6486642e04c44c7a57a8e23b8118faeb60dd667f8",
@@ -25,15 +26,26 @@ export async function GET(request: Request) {
       part === null ? "room.html" : `engine-${part}.dat`,
     ),
   );
-  return new Response(new Uint8Array(content), {
+  const edition = part === null ? await readPublicCatalog() : null;
+  const body = edition
+    ? content
+        .toString("utf8")
+        .replace("null; /*GO_CATALOG*/", () =>
+          JSON.stringify(edition).replaceAll("<", "\\u003c"),
+        )
+    : new Uint8Array(content);
+  return new Response(body, {
     headers: {
       "Content-Type":
         part === null ? "text/html; charset=utf-8" : "application/octet-stream",
       "X-Content-Type-Options": "nosniff",
+      ...(edition ? { "X-Go-Catalog": String(edition.revision) } : {}),
       "Cache-Control":
-        version !== null
-          ? "public, max-age=31536000, immutable"
-          : "public, max-age=0, must-revalidate",
+        part === null
+          ? "private, no-store"
+          : version !== null
+            ? "public, max-age=31536000, immutable"
+            : "public, max-age=0, must-revalidate",
       "Referrer-Policy": "no-referrer",
       "X-Frame-Options": "SAMEORIGIN",
       "Content-Security-Policy":
