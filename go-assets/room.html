@@ -1532,6 +1532,7 @@ SOFTWARE.</pre
       auto = null;
     }
     function tab(i) {
+      leaveDrill();
       sandbox = null;
       if (i === 1 && !stat().attempt) begin(question);
       visibleHome(false);
@@ -1675,7 +1676,11 @@ SOFTWARE.</pre
                 : "复习无接应",
             "follow()",
           ),
-          btn("去对弈室", "tab(2)"),
+          btn(
+            n ? "从这里和 AI 下" : "从结果图陪练",
+            n ? "fromHere()" : "jump(lines[line].length);fromHere()",
+            true,
+          ),
         )
       );
     }
@@ -1738,7 +1743,7 @@ SOFTWARE.</pre
     }
     function ask(h = false) {
       stage = worker ? "正在计算…" : "准备引擎…";
-      if (busy || ended()) return;
+      if (busy || ended() || drill?.setup) return;
       busy = h ? "提示" : "应手";
       err = "";
       render();
@@ -1751,7 +1756,7 @@ SOFTWARE.</pre
       }
     }
     function human(p) {
-      if (busy || moves.length % 2 || ended()) return;
+      if (busy || botTurn() || ended() || drill?.setup) return;
       if (!place(p)) {
         msg = "这里不能落子，请检查占点、自杀或重复局面。";
         render();
@@ -1786,6 +1791,7 @@ SOFTWARE.</pre
       if (h) {
         suggest = p;
         preview = [];
+        const previewBoards = boards.slice();
         for (let v of pick.pv.slice(0, 5)) {
           if (
             !/^[A-HJ-T](?:1[0-9]|[1-9])$/.test(v) ||
@@ -1793,6 +1799,13 @@ SOFTWARE.</pre
             preview.includes(pt(v))
           )
             break;
+          const next = trial(
+            pt(v),
+            1 + ((moves.length + preview.length) % 2),
+            previewBoards,
+          );
+          if (!next) break;
+          previewBoards.push(next);
           preview.push(pt(v));
         }
         if (p >= 0 && preview[0] !== p) preview = [p];
@@ -1810,42 +1823,50 @@ SOFTWARE.</pre
       suggest = -2;
       msg = info = err = "";
       let len = all
-        ? 0
-        : Math.max(0, moves.length - (moves.length % 2 ? 1 : 2));
+        ? floorPly()
+        : Math.max(floorPly(), moves.length - (botTurn() ? 1 : 2));
       moves.length = len;
       boards.length = len + 1;
       render();
     }
     function ai() {
+      if (drill?.setup) return drillSetup();
       let mt = suggest === -2 && guideCount() ? matchCourse() : null;
       if (mt && guideCount() === 1) mt.gh = mt.gh.slice(0, 1);
-      let last = moves.at(-1),
+      let last = moves.length === floorPly() ? undefined : moves.at(-1),
         done = ended();
       draw(
         boards.at(-1),
         {},
         suggest >= 0
-          ? preview.map((p, i) => [p, (i % 2) + 1, i + 1])
+          ? preview.map((p, i) => [p, ((moves.length + i) % 2) + 1, i + 1])
           : mt?.gh || [],
         last,
       );
       $("legend").textContent =
-        "十九路　·　你执黑　/　AI 执白　·　" + moves.length + " 手";
+        `十九路 · 你执${ink(who())} / AI 执${ink(1 - who())} · ${drill ? "续下 " : ""}${moves.length - floorPly()} 手`;
       return (
-        head("KATAGO　/　B10 · 本机推理", "与 AI 对弈") +
+        (drill
+          ? head("专题陪练 · 教学模拟", drillTitle(drill))
+          : head("KATAGO　/　B10 · 本机推理", "与 AI 对弈")) +
+        (!drill && savedDrill
+          ? row(btn("继续上次陪练", "resumeDrill()", false, !!busy))
+          : "") +
         guide(
           done
             ? "双方停一手"
             : busy
               ? "AI 正在计算" + busy + "…"
-              : moves.length % 2
-                ? "等待白棋"
-                : "轮你执黑",
+              : botTurn()
+                ? "等待 AI 执" + ink(1 - who())
+                : "轮你执" + ink(who()),
           done
             ? score()
             : err ||
                 (last === undefined
-                  ? "点棋盘开始。"
+                  ? drill
+                    ? "从当前局面继续。"
+                    : "点棋盘开始。"
                   : (moves.length % 2 ? "黑" : "白") +
                     " · " +
                     nameOf(last) +
@@ -1859,32 +1880,40 @@ SOFTWARE.</pre
           btn("深想", "visits=80;render()", visits === 80, !!busy),
         ) +
         row(
-          btn("悔棋", "undo()", false, !moves.length && !busy),
           btn(
-            "停一手",
-            "human(-1)",
+            "悔棋",
+            "undo()",
             false,
-            !!busy || done || !!(moves.length % 2),
+            moves.length === floorPly() ||
+              !!(
+                drill &&
+                moves.length === floorPly() + 1 &&
+                who() !== floorPly() % 2
+              ),
           ),
+          btn("停一手", "human(-1)", false, !!busy || done || botTurn()),
           btn(
-            moves.length % 2
-              ? "重试应手"
-              : suggest !== -2
-                ? "收起预演"
-                : "AI 提示",
+            botTurn() ? "重试应手" : suggest !== -2 ? "收起预演" : "AI 提示",
             suggest !== -2
               ? `suggest=-2;preview=[];msg='';render()`
-              : "ask(!(moves.length%2))",
+              : "ask(!botTurn())",
             true,
-            !!busy || done || (!aid[2] && !(moves.length % 2)),
+            !!busy || done || (!aid[2] && !botTurn()),
           ),
         ) +
         (mt
           ? `<p class=hot>原谱预演 · ${mt.title}（一种走法，不是 AI 预测）</p>`
-          : "") +
-        row(
-          btn("重新开局", 'if(!moves.length||confirm("清空本盘？"))undo(true)'),
-        ) +
+          : drill && guideCount() && suggest === -2 && !done && !busy
+            ? "<p class=hot>暂无匹配的教材后续，可使用 AI 提示。</p>"
+            : "") +
+        (drill
+          ? drillFooter()
+          : row(
+              btn(
+                "重新开局",
+                'if(!moves.length||confirm("清空本盘？"))undo(true)',
+              ),
+            )) +
         "<small>双方停一手结束 · 简易数子，死子请先提净。进度保存在此浏览器。</small>"
       );
     }
@@ -2097,6 +2126,7 @@ SOFTWARE.</pre
           row(
             btn("虚子全形", "solid=false;render()", !solid),
             btn("实体结果", "solid=true;render()", solid),
+            btn("从这个棋形陪练", "fromHere()", true),
           ) +
           `<div class=quote><small>观察要点</small>${motto}</div>` +
           source
@@ -2129,6 +2159,11 @@ SOFTWARE.</pre
         row(
           btn("上一步", "seek(at-1)", false, !at),
           btn("下一步", "seek(at+1)", false, end),
+          btn(
+            at ? "从这里和 AI 下" : "从结果图陪练",
+            at ? "fromHere()" : "seek(paths[op].length);fromHere()",
+            true,
+          ),
         ) +
         (oh || end
           ? `<div class=quote><small>布局要点</small>${motto}</div>`
@@ -2136,7 +2171,23 @@ SOFTWARE.</pre
       );
     }
     function matchCourse() {
-      if (!bookHelp || moves.length < 2 || ended()) return null;
+      if (!bookHelp || ended()) return null;
+      if (drill) {
+        if (drill.id === 7 || drill.extra.length) return null;
+        const seq = drill.id < 5 ? lines[drill.id] : paths[drill.id - 5];
+        if (
+          moves.length >= seq.length ||
+          !moves.every((v, i) => v === (seq[i] === -1 ? drill.away : seq[i]))
+        )
+          return null;
+        const gh = [];
+        for (let i = moves.length; i < seq.length; i++) {
+          if (seq[i] < 0) break;
+          gh.push([seq[i], 1 + (i % 2), i + 1]);
+        }
+        return gh.length ? { title: courses[drill.id][1], gh } : null;
+      }
+      if (moves.length < 2) return null;
       let options = [...paths.slice(0, 2), lines[1], lines[4]];
       for (let [i, p] of options.entries()) {
         if (moves.length >= p.length) continue;
@@ -2237,6 +2288,7 @@ SOFTWARE.</pre
       window.scrollTo(0, 0);
     }
     function backHome() {
+      leaveDrill();
       sandbox = null;
       stop();
       visibleHome(true);
@@ -2389,19 +2441,22 @@ SOFTWARE.</pre
           : "";
     }
     function render() {
+      saveDrill();
       pending = -1;
       hint = oh = guideCount();
       recordRoom();
-      $("where").textContent = [
-        "定式研习　/　小目低挂常用定式",
-        "遮图复习",
-        "AI 对弈",
-        "布局研习　/　" + openings[op][0],
-      ][mode];
+      $("where").textContent = drill
+        ? "AI 对弈　/　专题陪练"
+        : [
+            "定式研习　/　小目低挂常用定式",
+            "遮图复习",
+            "AI 对弈",
+            "布局研习　/　" + openings[op][0],
+          ][mode];
       try {
         localStorage.setItem(
           "go:notes3",
-          JSON.stringify({ line, n, hint, moves }),
+          JSON.stringify({ line, n, hint, moves: ordinary?.moves ?? moves }),
         );
       } catch {}
       if (onHome) {
@@ -2559,6 +2614,7 @@ SOFTWARE.</pre
         row(
           btn("退一手", "labBack()", false, !a.length),
           btn("回教材", "exitLab()", true),
+          btn("从这里和 AI 下", "fromHere()"),
         )
       );
     }
@@ -2694,11 +2750,16 @@ SOFTWARE.</pre
       return mode === 1 ? orient : 0;
     }
     function mobileTools() {
+      if (drill?.setup) {
+        $("assist").innerHTML = $("fast").innerHTML = "";
+        return;
+      }
       let quick = "";
       if (sandbox)
         quick = row(
           btn("退一手", "labBack()", false, !sandbox.moves.length),
           btn("回教材", "exitLab()", true),
+          btn("从这里和 AI 下", "fromHere()"),
         );
       else if (mode === 0)
         quick = row(
@@ -2728,8 +2789,9 @@ SOFTWARE.</pre
           : tools();
     }
     function tap(p) {
+      if (drill?.setup) return setAway(p);
       if (confirmTap && [1, 2].includes(mode) && pending !== p) {
-        if (mode === 2 && (busy || moves.length % 2 || ended())) return;
+        if (mode === 2 && (busy || botTurn() || ended())) return;
         render();
         pending = p;
         let [x, y] = xy(p);
@@ -2766,6 +2828,269 @@ SOFTWARE.</pre
       tap(rotatePoint((y + oy) * 19 + col + ox, (4 - turn()) % 4));
     };
     let oy = 0;
+    // Keep a separate checkpoint for the latest training game. Only legal moves
+    // after its anchor can be undone. Course tenuki is resolved before inference.
+    let drill = null,
+      ordinary = null,
+      savedDrill = null;
+    const drillKey = "qishi.spar.v1";
+    const floorPly = () => drill?.root ?? 0;
+    const ink = (z) => (z === 0 ? "黑" : "白");
+    const who = () => drill?.side ?? 0;
+    const botTurn = () => moves.length % 2 !== who();
+    function cancelSearch() {
+      if (busy && worker) {
+        worker.terminate();
+        worker = null;
+      }
+      job++;
+      busy = "";
+      info = msg = err = "";
+      suggest = -2;
+      preview = [];
+      once = false;
+    }
+    function makeSeed(d) {
+      if (
+        !Number.isInteger(d.id) ||
+        d.id < 0 ||
+        d.id > 7 ||
+        !Number.isInteger(d.ply) ||
+        d.ply < 0 ||
+        !Array.isArray(d.extra) ||
+        d.extra.length > 1000
+      )
+        throw Error("anchor");
+      const course = d.id < 5 ? lines[d.id] : paths[d.id - 5];
+      if (d.ply > course.length || (d.id >= 5 && d.extra.length))
+        throw Error("range");
+      const seq = course.slice(0, d.ply).concat(d.extra),
+        seen = [blank()];
+      if (d.id === 7) {
+        star.forEach((group, z) =>
+          group.forEach((s) => (seen[0][pt(s)] = z + 1)),
+        );
+      }
+      const gap = seq.indexOf(-1);
+      if (gap !== -1) {
+        if (gap !== 5 || d.id < 2 || d.id > 3) throw Error("tenuki");
+        if (d.away != null) {
+          if (d.away % 19 >= 7 && Math.floor(d.away / 19) < 12)
+            throw Error("away");
+          seq[gap] = d.away;
+        }
+      }
+      for (let j = 0; j < seq.length; j++) {
+        const p = seq[j];
+        if (j === gap && d.away == null) {
+          seen.push(seen.at(-1).slice());
+          continue;
+        }
+        if (!Number.isInteger(p) || p < 0 || p >= 361) throw Error("point");
+        const b = trial(p, (j % 2) + 1, seen);
+        if (!b) throw Error("move");
+        seen.push(b);
+      }
+      if (d.away != null) {
+        if (gap < 0 || seen.at(-1)[d.away] !== 2) throw Error("invalid away");
+        const base = makeSeed({ ...d, away: null }).history.at(-1);
+        if (base.some((z, i) => i !== d.away && z !== seen.at(-1)[i]))
+          throw Error("changed board");
+      }
+      return { history: seen, seq, gap };
+    }
+    function drillTitle(d) {
+      return (
+        courses[d.id][1] +
+        (d.id === 7 ? " · 静态棋形" : ` · 第 ${d.ply} 手`) +
+        (d.extra.length ? ` + 试摆 ${d.extra.length} 手` : "")
+      );
+    }
+    function saveDrill() {
+      if (!drill || drill.setup) return;
+      const { id, ply, extra, side, away, lab } = drill;
+      savedDrill = {
+        id,
+        ply,
+        extra,
+        side,
+        away,
+        lab,
+        tail: moves.slice(drill.root),
+      };
+      try {
+        localStorage.setItem(drillKey, JSON.stringify(savedDrill));
+      } catch {}
+    }
+    function leaveDrill() {
+      if (!drill) return;
+      saveDrill();
+      cancelSearch();
+      ({ moves, boards } = ordinary);
+      aid[2] = ordinary.aid;
+      drill = ordinary = null;
+    }
+    function openDrill(d, resume = false) {
+      const { history, seq, gap } = makeSeed(d);
+      if (resume) {
+        if (
+          (gap !== -1 && d.away == null) ||
+          ![0, 1].includes(d.side) ||
+          !Array.isArray(d.tail) ||
+          d.tail.length > 1000
+        )
+          throw Error("invalid checkpoint");
+        for (const p of d.tail) {
+          if (
+            !Number.isInteger(p) ||
+            p < -1 ||
+            p > 360 ||
+            (seq.length >= 2 && seq.at(-1) === -1 && seq.at(-2) === -1)
+          )
+            throw Error("invalid replay");
+          const b = trial(p, (seq.length % 2) + 1, history);
+          if (!b) throw Error("illegal replay");
+          history.push(b);
+          seq.push(p);
+        }
+      }
+      stop();
+      cancelSearch();
+      ordinary = { moves, boards, aid: aid[2] };
+      moves = seq;
+      boards = history;
+      drill = { ...d, root: d.ply + d.extra.length, gap, setup: !resume };
+      sandbox = null;
+      mode = 2;
+      aid[2] = 3;
+      visibleHome(false);
+      render();
+      if (resume && botTurn() && !ended()) ask();
+    }
+    function fromHere() {
+      if (busy) {
+        msg = "请等上一盘的 AI 应手完成。";
+        render();
+        return;
+      }
+      openDrill({
+        id: mode === 3 ? op + 5 : line,
+        ply: mode === 3 ? at : n,
+        extra: sandbox ? [...sandbox.moves] : [],
+        lab: !!sandbox,
+        away: null,
+      });
+    }
+    function resumeDrill() {
+      if (!savedDrill || busy) return;
+      try {
+        openDrill(savedDrill, true);
+      } catch {
+        err = "无法还原这盘陪练，请从课程重新开始。";
+        render();
+      }
+    }
+    function setAway(p) {
+      if (drill.gap < 0) return;
+      try {
+        const { history, seq } = makeSeed({ ...drill, away: p });
+        boards = history;
+        moves = seq;
+        drill.away = p;
+        msg = "";
+      } catch {
+        msg = "请在右上局部以外选一个空点，不改变已摆出的棋形。";
+      }
+      render();
+    }
+    function startDrill(side) {
+      if (drill.gap >= 0 && drill.away == null) return;
+      drill.side = side;
+      drill.setup = false;
+      msg = "";
+      render();
+      if (botTurn()) ask();
+    }
+    function returnLesson() {
+      const d = drill;
+      leaveDrill();
+      if (d.id >= 5) {
+        op = d.id - 5;
+        at = d.ply;
+        solid = d.id === 7;
+        tab(3);
+      } else {
+        line = d.id;
+        n = d.ply;
+        tab(0);
+        if (d.lab) {
+          startLab(false);
+          for (const p of d.extra) onLesson(p);
+          render();
+        }
+      }
+    }
+    function restartDrill(flip = false) {
+      cancelSearch();
+      moves.length = drill.root;
+      boards.length = drill.root + 1;
+      if (flip) drill.side = 1 - drill.side;
+      render();
+      if (botTurn()) ask();
+    }
+    function drillSetup() {
+      draw(boards.at(-1), {}, [], drill.away ?? -1);
+      const missing = drill.gap >= 0 && drill.away == null;
+      const z = drill.root % 2;
+      $("legend").textContent = missing
+        ? "点选白 6 的模拟落点（右上局部以外）"
+        : `模拟起点 · ${ink(z)}先走`;
+      return (
+        head("专题陪练 · 十九路", drillTitle(drill)) +
+        guide(
+          missing ? "白 6 在哪里脱先？" : "谁走下一手？",
+          missing
+            ? "原谱只记了脱先。请在右上局部以外落一颗白子，例如左下 D4。这个位置只用来模拟。"
+            : drill.id === 7
+              ? "原图没有手顺，以现有棋形摆子，约定黑先，不推断历史。"
+              : drill.id < 5
+                ? "只保留教材与试摆的已知棋子，其余按空盘模拟。AI 会看全局，也可能脱先。"
+                : "从已摆实子接着走。虚子不算落子，AI 不必跟教材走。",
+        ) +
+        (drill.away != null
+          ? `<p>模拟白 6 · ${nameOf(drill.away)}，点盘上其他远处可更换。</p>`
+          : "") +
+        row(
+          btn(`我执${ink(z)}先走`, `startDrill(${z})`, true, missing),
+          btn(
+            `我执${ink(1 - z)}，AI 先走`,
+            `startDrill(${1 - z})`,
+            false,
+            missing,
+          ),
+        ) +
+        row(btn("返回原局面", "returnLesson()")) +
+        `<small>开始后会替换上次陪练存档，普通对局不受影响。只保存在本浏览器。</small>`
+      );
+    }
+    function drillFooter() {
+      return (
+        row(
+          btn("重练本局", "restartDrill()"),
+          btn("换边重练", "restartDrill(true)"),
+          btn("返回原局面", "returnLesson()", true),
+        ) +
+        `<small>模拟对弈 · 已续下 ${moves.length - drill.root} 手${drill.away != null ? " · 模拟白 6 在 " + nameOf(drill.away) : ""}。悔棋只退到训练起点。当前结果不用于评价原谱。</small>`
+      );
+    }
+    try {
+      let d = JSON.parse(localStorage.getItem(drillKey));
+      if (d) {
+        makeSeed(d);
+        savedDrill = d;
+      }
+    } catch {}
+
     try {
       let a = JSON.parse(localStorage.getItem("go:notes3"));
       if (
