@@ -1,17 +1,1036 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>棋室 · 小目低挂 | 402V</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#233730;font:15px/1.7 system-ui,"PingFang SC",sans-serif}header,nav,.row,.logo,footer{display:flex;align-items:center;gap:10px}header,footer{max-width:1180px;margin:auto;justify-content:space-between;padding:20px 4%}header{border-bottom:1px solid #dadfd8}.logo{font:bold 24px serif;letter-spacing:3px}.mark{background:#235847;border-radius:50%;width:30px;height:30px;box-shadow:inset -7px -6px #123e33;position:relative}.mark:after{content:'';position:absolute;width:14px;height:14px;border-radius:50%;background:#f9f6ed;left:3px;top:3px}small,.tag,summary{font:12px/1.6 system-ui;color:#6f7b72;letter-spacing:1px}button,select{font:inherit;font-size:14px;cursor:pointer;color:inherit;border:1px solid #dadfd7;background:#fffefa;padding:9px 16px;border-radius:11px}button:hover{border-color:#31876a}button:disabled{opacity:.35;cursor:default}nav{gap:3px}nav button{border-color:transparent;background:none}.on,button.primary{background:#205645;color:white;border-color:#205645}main{max-width:1120px;padding:0 3%;margin:34px auto;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(305px,1fr);gap:5%;align-items:center}canvas{display:block;width:100%;touch-action:manipulation;cursor:crosshair;border-radius:12px;box-shadow:0 10px 26px #47301a1a,0 2px 0 #aa7640;background:#e9c18a}.board{max-width:min(100%,72vh);margin:auto;width:100%}aside{min-width:0}h1{font:600 clamp(26px,2.6vw,38px)/1.3 serif;margin:12px 0}p{margin:9px 0 18px}.tag{color:#257257;font-weight:600;letter-spacing:2px}.row{flex-wrap:wrap;margin:12px 0}.row>*{flex:1;white-space:nowrap}.bar{padding:16px 0;border-block:1px solid #d7ded6;margin:18px 0}.bar button{padding:8px 10px}#guide{background:#e7ede5;color:#244f40;border-radius:12px;padding:16px 18px;margin:15px 0;min-height:82px}#guide b{display:block;margin-bottom:5px}.legend{margin:14px 0 0;text-align:center;font-size:13px;color:#65776f}summary{cursor:pointer}details{margin-top:12px}pre{white-space:pre-wrap;font-size:10px;max-height:170px;overflow:auto}footer{border-top:1px solid #dadfd8;align-items:start;font-size:12px}footer details{margin:0;max-width:65%}a{color:#205645}button:focus-visible{outline:3px solid #cf7046}#note{color:#985126;font-size:14px}#note:empty{display:none}@media(max-width:760px){header{padding:13px 4%}header small{display:none}nav button{padding:7px 10px}main{display:block;margin:16px auto;padding:0 4%}.board{max-width:480px}aside{margin:12px auto;max-width:480px;display:flex;flex-direction:column}h1{font-size:25px;margin:4px 0}p{margin:5px 0}.row{margin:7px 0;gap:6px}.bar{padding:6px 0;margin:8px 0}#guide{min-height:0;margin:8px 0;padding:10px 13px}.legend{margin:8px 0}.tag{font-size:11px}.row button{padding:9px 7px}}
-.crumb{max-width:1120px;padding:0 3%;margin:16px auto 0;font-size:13px;color:#637b71}.crumb a{text-decoration:none;font-weight:600}main{margin-top:18px}#panel details{border-top:1px solid #deded4;padding-top:9px}#panel summary{font-size:14px;color:#285844}#panel details p{font-size:14px}#panel button{min-height:42px}@media(max-width:760px){.crumb{margin:8px auto;font-size:12px}main{margin-top:10px}}#book[hidden]{display:none}#book{max-width:1120px;margin:22px auto;padding:0 3%}#book h2{font:600 27px/1.4 serif;margin:8px 0 14px}#book h3{font-size:19px;margin:5px 0 10px}#book p{line-height:1.9}#book figure{margin:0}#book img{max-width:100%;cursor:zoom-in;border-radius:9px}#book figcaption{font-size:13px;color:#50645c}#book section{border-top:1px solid #c7d2c7;padding:24px 0}#book section:first-child{padding-top:15px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}.cols img{width:100%;object-fit:contain;max-height:355px}.quote{background:#f6ecda;padding:12px 16px;border-radius:10px;color:#63482a;font:18px/1.6 serif;margin:10px 0}.quote small{display:block;color:#886640;margin-bottom:3px}.sources{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0}.sources button,#book button{padding:7px 13px;font-size:14px}#book button:hover,.sources button:hover{background:#dae9da;color:#164834}#player{width:100%;display:block;background:#132923;border-radius:10px;margin:8px auto;aspect-ratio:2.08}.clips{display:grid;grid-template-columns:1.35fr 1fr;gap:24px}.clipList{display:grid;gap:5px}.clipList button{text-align:left;white-space:normal}.clipList button span{display:block;font-size:12px;opacity:.8}.clipList button.on{color:white}#book summary{font-size:16px;color:#215844}#book details{padding:12px;border-radius:8px;background:#efefe6}dialog{max-width:95vw;border:none;background:#fffbf3;border-radius:12px}dialog::backdrop{background:#152821bf}dialog img{max-height:77vh;display:block;max-width:85vw}#book dialog img{cursor:zoom-out}#book .verse{white-space:pre-line;font:20px/1.85 serif;text-align:center;padding:16px;background:#f4ead7;border-radius:12px}.verse em{color:#14614b;font-style:normal;font-weight:600}#book .callout{border-left:3px solid #23705a;padding-left:14px;margin-top:15px}#book [id]{scroll-margin-top:12px}#book a{font-size:14px}#book .part{margin-bottom:10px}#book .hot{color:#97522e}#book details ul{columns:2}#book .list{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}#book .list ul{columns:1;padding-left:18px}.row button{padding-inline:8px}@media(max-width:760px){#book{padding:0 5%}.cols,.clips,#book .list{grid-template-columns:1fr;gap:15px}#book h2{font-size:22px}#book .verse{font-size:18px}.clipList{grid-template-columns:1fr 1fr}#book .clipList button{padding:6px;font-size:13px}#book .clipList span{font-size:11px}.sources{gap:6px}.sources button{padding:7px 9px}}@media(max-width:510px){nav button{padding:7px 6px;font-size:13px}.logo{font-size:18px;letter-spacing:0;gap:4px}header{gap:2px}.mark{width:21px;height:21px}.row button{font-size:13px}}#panel .row{margin:8px 0}.bar{margin:10px 0;padding:6px 0}[hidden]{display:none!important}#home{max-width:1120px;padding:0 3%;margin:20px auto 36px}#home h2{font:600 24px/1.3 serif;margin:0}#lead{background:linear-gradient(118deg,#133f35,#276252);border-radius:18px;padding:28px 4%;color:#fff8e6;display:flex;justify-content:space-between;align-items:center;gap:12px}#lead small{color:#b5d6c5}#lead h1{margin:11px 0}#lead p{margin:5px 0 18px;color:#e0ebde}#lead button{background:#f6e1b9;color:#183d32;border:0;font-weight:600}#lead .plain{background:none;color:#f7e4c4}#lead svg{max-width:36%;width:215px}.sectiontitle{display:flex;align-items:center;justify-content:space-between;margin:28px 0 14px}#recs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}#recs button{display:flex;align-items:center;text-align:left;gap:14px;padding:16px;white-space:normal}#recs svg{width:76px;flex-shrink:0}#recs b{font-size:16px;display:block;margin:2px 0}#recs small{letter-spacing:0}#recs i{font:12px system-ui;color:#276450}#library{scroll-margin-top:15px}.search{display:flex;gap:8px}#key{width:100%;min-width:0;border-radius:12px;border:1px solid #bfcfc8;background:white;padding:14px;font:16px system-ui;outline-color:#258164}.search button{white-space:nowrap}#filters{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}#filters button{font-size:13px;padding:6px 14px;border-radius:24px}.muted,#total{color:#62796f;font-size:13px}#hits{display:grid;grid-template-columns:1fr 1fr;column-gap:32px;margin:10px 0}#hits .result{display:flex;align-items:center;gap:10px;border-bottom:1px solid #dae0da}#hits .go{flex:1;text-align:left;min-width:0;overflow-wrap:anywhere;display:flex;align-items:center;padding:13px 0;gap:10px;color:#183e33;text-decoration:none;border:none;background:none;font:15px/1.6 system-ui}#hits .go:hover{text-decoration:underline}#hits small{border-radius:5px;padding:3px 7px;background:#ebece7;white-space:nowrap;font-size:11px;letter-spacing:0}#hits .live{background:#dcede2;color:#205e44}.fav{font-size:20px;background:none;border:none;padding:8px;color:#857453}.fav[aria-pressed=true]{color:#b06a0b}#more{text-align:center}#home .empty{padding:16px 0}.logo{cursor:pointer}.crumb button{padding:0;background:none;border:none;color:#205645;font-size:13px}#key::placeholder{font-size:14px}@media(max-width:810px){#recs{grid-template-columns:1fr}#hits{grid-template-columns:1fr}#home{padding:0 4%}#lead{padding:18px;position:relative}#lead h1{font-size:24px;max-width:75%}#lead p{font-size:13px;max-width:70%}#lead svg{position:absolute;width:25%;right:12px;top:25px}#lead button{padding:8px 10px}#recs button{padding:8px 13px}#recs svg{width:54px}#recs b{margin:0;font-size:15px}#recs i{display:none}.sectiontitle{margin:22px 0 10px}#home h2{font-size:21px}#filters button{padding:5px 10px}#key::placeholder{font-size:12px}header{flex-wrap:wrap}nav button{padding:6px 5px;font-size:13px}}[hidden]{display:none!important}@media(max-width:540px){header{flex-direction:column;padding:8px 2%;height:auto}nav{width:100%;justify-content:space-between}nav button{flex:1;padding:8px 3px;font-size:13px;white-space:nowrap}}</style><header><div class=logo onclick="backHome()"><i class=mark></i>棋室</div><nav><button onclick="backHome()">首页</button><button onclick="tab(0)">学定式</button><button onclick="tab(3)">布局</button><button onclick="tab(1)">复习</button><button onclick="tab(2)">AI 对弈</button></nav><small>402V　/　围棋</small></header><div class=crumb><a href="/products">← Products</a>　 /　 <span id=where>定式研习</span></div><article id=home><section id=lead></section><div class=sectiontitle><h2>接着练什么</h2><small>按浏览与答题记录推荐</small></div><div id=recs></div><section id=library><div class=sectiontitle><h2>棋室目录</h2><small>定式 · 布局 · 复习</small></div><div class=search><input type=search id=key placeholder="搜定式、布局、棋形…　例如：小尖、拆二、中国流" aria-label="检索棋室" oninput="searchRoom()"><button onclick="resetSearch()">重置</button></div><div id=filters></div><div id=total aria-live=polite></div><div id=hits></div><div id=more></div><p class=muted>收藏和进度保存在当前浏览器。</p></section></article><main><section class=board><canvas id=c width=1440 height=1440 aria-label="围棋棋盘，点击交叉点落子"></canvas><div class=legend id=legend></div></section><aside id=panel></aside></main><article id=book hidden><section><h2>差一颗子，换一种走法</h2><p>先看右边有没有白 R9。已有接应，白可以长；少了接应，试试先扳，再向下拆。这里对比的是局部示范，全局选择还要看外围。</p><div class=sources><button onclick="route(1);jump(7)">有接应</button><button onclick="route(2);jump(7)">脱先后长</button><button onclick="route(3);jump(7)">先扳再拆</button></div></section></article>
+<!doctype html>
+<html lang="zh">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>棋室 · 小目低挂 | 402V</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f5f0;
+      color: #233730;
+      font:
+        15px/1.7 system-ui,
+        "PingFang SC",
+        sans-serif;
+    }
+    header,
+    nav,
+    .row,
+    .logo,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header,
+    footer {
+      max-width: 1180px;
+      margin: auto;
+      justify-content: space-between;
+      padding: 20px 4%;
+    }
+    header {
+      border-bottom: 1px solid #dadfd8;
+    }
+    .logo {
+      font: bold 24px serif;
+      letter-spacing: 3px;
+    }
+    .mark {
+      background: #235847;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      box-shadow: inset -7px -6px #123e33;
+      position: relative;
+    }
+    .mark:after {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f9f6ed;
+      left: 3px;
+      top: 3px;
+    }
+    small,
+    .tag,
+    summary {
+      font: 12px/1.6 system-ui;
+      color: #6f7b72;
+      letter-spacing: 1px;
+    }
+    button,
+    select {
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      color: inherit;
+      border: 1px solid #dadfd7;
+      background: #fffefa;
+      padding: 9px 16px;
+      border-radius: 11px;
+    }
+    button:hover {
+      border-color: #31876a;
+    }
+    button:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+    nav {
+      gap: 3px;
+    }
+    nav button {
+      border-color: transparent;
+      background: none;
+    }
+    .on,
+    button.primary {
+      background: #205645;
+      color: white;
+      border-color: #205645;
+    }
+    main {
+      max-width: 1120px;
+      padding: 0 3%;
+      margin: 34px auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(305px, 1fr);
+      gap: 5%;
+      align-items: center;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      touch-action: manipulation;
+      cursor: crosshair;
+      border-radius: 12px;
+      box-shadow:
+        0 10px 26px #47301a1a,
+        0 2px 0 #aa7640;
+      background: #e9c18a;
+    }
+    .board {
+      max-width: min(100%, 69vh);
+      margin: 0 auto;
+      width: 100%;
+    }
+    aside {
+      min-width: 0;
+    }
+    h1 {
+      font: 600 clamp(26px, 2.6vw, 38px) / 1.3 serif;
+      margin: 12px 0;
+    }
+    p {
+      margin: 9px 0 18px;
+    }
+    .tag {
+      color: #257257;
+      font-weight: 600;
+      letter-spacing: 2px;
+    }
+    .row {
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+    .row > * {
+      flex: 1;
+      white-space: nowrap;
+    }
+    .bar {
+      padding: 16px 0;
+      border-block: 1px solid #d7ded6;
+      margin: 18px 0;
+    }
+    .bar button {
+      padding: 8px 10px;
+    }
+    #guide {
+      background: #e7ede5;
+      color: #244f40;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 15px 0;
+      min-height: 82px;
+    }
+    #guide b {
+      display: block;
+      margin-bottom: 5px;
+    }
+    .legend {
+      margin: 14px 0 0;
+      text-align: center;
+      font-size: 13px;
+      color: #65776f;
+    }
+    summary {
+      cursor: pointer;
+    }
+    details {
+      margin-top: 12px;
+    }
+    pre {
+      white-space: pre-wrap;
+      font-size: 10px;
+      max-height: 170px;
+      overflow: auto;
+    }
+    footer {
+      border-top: 1px solid #dadfd8;
+      align-items: start;
+      font-size: 12px;
+    }
+    footer details {
+      margin: 0;
+      max-width: 65%;
+    }
+    a {
+      color: #205645;
+    }
+    button:focus-visible {
+      outline: 3px solid #cf7046;
+    }
+    #note {
+      color: #985126;
+      font-size: 14px;
+    }
+    #note:empty {
+      display: none;
+    }
+    @media (max-width: 760px) {
+      header {
+        padding: 13px 4%;
+      }
+      header small {
+        display: none;
+      }
+      nav button {
+        padding: 7px 10px;
+      }
+      main {
+        display: block;
+        margin: 16px auto;
+        padding: 0 4%;
+      }
+      .board {
+        max-width: 480px;
+      }
+      aside {
+        margin: 12px auto;
+        max-width: 480px;
+        display: flex;
+        flex-direction: column;
+      }
+      h1 {
+        font-size: 25px;
+        margin: 4px 0;
+      }
+      p {
+        margin: 5px 0;
+      }
+      .row {
+        margin: 7px 0;
+        gap: 6px;
+      }
+      .bar {
+        padding: 6px 0;
+        margin: 8px 0;
+      }
+      #guide {
+        min-height: 0;
+        margin: 8px 0;
+        padding: 10px 13px;
+      }
+      .legend {
+        margin: 8px 0;
+      }
+      .tag {
+        font-size: 11px;
+      }
+      .row button {
+        padding: 9px 7px;
+      }
+    }
+    .crumb {
+      max-width: 1120px;
+      padding: 0 3%;
+      margin: 16px auto 0;
+      font-size: 13px;
+      color: #637b71;
+    }
+    .crumb a {
+      text-decoration: none;
+      font-weight: 600;
+    }
+    main {
+      margin-top: 18px;
+    }
+    #panel details {
+      border-top: 1px solid #deded4;
+      padding-top: 9px;
+    }
+    #panel summary {
+      font-size: 14px;
+      color: #285844;
+    }
+    #panel details p {
+      font-size: 14px;
+    }
+    #panel button {
+      min-height: 42px;
+    }
+    @media (max-width: 760px) {
+      .crumb {
+        margin: 8px auto;
+        font-size: 12px;
+      }
+      main {
+        margin-top: 10px;
+      }
+    }
+    #book[hidden] {
+      display: none;
+    }
+    #book {
+      max-width: 1120px;
+      margin: 22px auto;
+      padding: 0 3%;
+    }
+    #book h2 {
+      font: 600 27px/1.4 serif;
+      margin: 8px 0 14px;
+    }
+    #book h3 {
+      font-size: 19px;
+      margin: 5px 0 10px;
+    }
+    #book p {
+      line-height: 1.9;
+    }
+    #book figure {
+      margin: 0;
+    }
+    #book img {
+      max-width: 100%;
+      cursor: zoom-in;
+      border-radius: 9px;
+    }
+    #book figcaption {
+      font-size: 13px;
+      color: #50645c;
+    }
+    #book section {
+      border-top: 1px solid #c7d2c7;
+      padding: 24px 0;
+    }
+    #book section:first-child {
+      padding-top: 15px;
+    }
+    .cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+    .cols img {
+      width: 100%;
+      object-fit: contain;
+      max-height: 355px;
+    }
+    .quote {
+      background: #f6ecda;
+      padding: 12px 16px;
+      border-radius: 10px;
+      color: #63482a;
+      font: 18px/1.6 serif;
+      margin: 10px 0;
+    }
+    .quote small {
+      display: block;
+      color: #886640;
+      margin-bottom: 3px;
+    }
+    .sources {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin: 10px 0;
+    }
+    .sources button,
+    #book button {
+      padding: 7px 13px;
+      font-size: 14px;
+    }
+    #book button:hover,
+    .sources button:hover {
+      background: #dae9da;
+      color: #164834;
+    }
+    #player {
+      width: 100%;
+      display: block;
+      background: #132923;
+      border-radius: 10px;
+      margin: 8px auto;
+      aspect-ratio: 2.08;
+    }
+    .clips {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
+    }
+    .clipList {
+      display: grid;
+      gap: 5px;
+    }
+    .clipList button {
+      text-align: left;
+      white-space: normal;
+    }
+    .clipList button span {
+      display: block;
+      font-size: 12px;
+      opacity: 0.8;
+    }
+    .clipList button.on {
+      color: white;
+    }
+    #book summary {
+      font-size: 16px;
+      color: #215844;
+    }
+    #book details {
+      padding: 12px;
+      border-radius: 8px;
+      background: #efefe6;
+    }
+    dialog {
+      max-width: 95vw;
+      border: none;
+      background: #fffbf3;
+      border-radius: 12px;
+    }
+    dialog::backdrop {
+      background: #152821bf;
+    }
+    dialog img {
+      max-height: 77vh;
+      display: block;
+      max-width: 85vw;
+    }
+    #book dialog img {
+      cursor: zoom-out;
+    }
+    #book .verse {
+      white-space: pre-line;
+      font: 20px/1.85 serif;
+      text-align: center;
+      padding: 16px;
+      background: #f4ead7;
+      border-radius: 12px;
+    }
+    .verse em {
+      color: #14614b;
+      font-style: normal;
+      font-weight: 600;
+    }
+    #book .callout {
+      border-left: 3px solid #23705a;
+      padding-left: 14px;
+      margin-top: 15px;
+    }
+    #book [id] {
+      scroll-margin-top: 12px;
+    }
+    #book a {
+      font-size: 14px;
+    }
+    #book .part {
+      margin-bottom: 10px;
+    }
+    #book .hot {
+      color: #97522e;
+    }
+    #book details ul {
+      columns: 2;
+    }
+    #book .list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    #book .list ul {
+      columns: 1;
+      padding-left: 18px;
+    }
+    .row button {
+      padding-inline: 8px;
+    }
+    @media (max-width: 760px) {
+      #book {
+        padding: 0 5%;
+      }
+      .cols,
+      .clips,
+      #book .list {
+        grid-template-columns: 1fr;
+        gap: 15px;
+      }
+      #book h2 {
+        font-size: 22px;
+      }
+      #book .verse {
+        font-size: 18px;
+      }
+      .clipList {
+        grid-template-columns: 1fr 1fr;
+      }
+      #book .clipList button {
+        padding: 6px;
+        font-size: 13px;
+      }
+      #book .clipList span {
+        font-size: 11px;
+      }
+      .sources {
+        gap: 6px;
+      }
+      .sources button {
+        padding: 7px 9px;
+      }
+    }
+    @media (max-width: 510px) {
+      nav button {
+        padding: 7px 6px;
+        font-size: 13px;
+      }
+      .logo {
+        font-size: 18px;
+        letter-spacing: 0;
+        gap: 4px;
+      }
+      header {
+        gap: 2px;
+      }
+      .mark {
+        width: 21px;
+        height: 21px;
+      }
+      .row button {
+        font-size: 13px;
+      }
+    }
+    #panel .row {
+      margin: 8px 0;
+    }
+    .bar {
+      margin: 10px 0;
+      padding: 6px 0;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    #home {
+      max-width: 1120px;
+      padding: 0 3%;
+      margin: 20px auto 36px;
+    }
+    #home h2 {
+      font: 600 24px/1.3 serif;
+      margin: 0;
+    }
+    #lead {
+      background: linear-gradient(118deg, #133f35, #276252);
+      border-radius: 18px;
+      padding: 28px 4%;
+      color: #fff8e6;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    #lead small {
+      color: #b5d6c5;
+    }
+    #lead h1 {
+      margin: 11px 0;
+    }
+    #lead p {
+      margin: 5px 0 18px;
+      color: #e0ebde;
+    }
+    #lead button {
+      background: #f6e1b9;
+      color: #183d32;
+      border: 0;
+      font-weight: 600;
+    }
+    #lead .plain {
+      background: none;
+      color: #f7e4c4;
+    }
+    #lead svg {
+      max-width: 36%;
+      width: 215px;
+    }
+    .sectiontitle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 28px 0 14px;
+    }
+    #recs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    #recs button {
+      display: flex;
+      align-items: center;
+      text-align: left;
+      gap: 14px;
+      padding: 16px;
+      white-space: normal;
+    }
+    #recs svg {
+      width: 76px;
+      flex-shrink: 0;
+    }
+    #recs b {
+      font-size: 16px;
+      display: block;
+      margin: 2px 0;
+    }
+    #recs small {
+      letter-spacing: 0;
+    }
+    #recs i {
+      font: 12px system-ui;
+      color: #276450;
+    }
+    #library {
+      scroll-margin-top: 15px;
+    }
+    .search {
+      display: flex;
+      gap: 8px;
+    }
+    #key {
+      width: 100%;
+      min-width: 0;
+      border-radius: 12px;
+      border: 1px solid #bfcfc8;
+      background: white;
+      padding: 14px;
+      font: 16px system-ui;
+      outline-color: #258164;
+    }
+    .search button {
+      white-space: nowrap;
+    }
+    #filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+    #filters button {
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 24px;
+    }
+    .muted,
+    #total {
+      color: #62796f;
+      font-size: 13px;
+    }
+    #hits {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 32px;
+      margin: 10px 0;
+    }
+    #hits .result {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid #dae0da;
+    }
+    #hits .go {
+      flex: 1;
+      text-align: left;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      display: flex;
+      align-items: center;
+      padding: 13px 0;
+      gap: 10px;
+      color: #183e33;
+      text-decoration: none;
+      border: none;
+      background: none;
+      font: 15px/1.6 system-ui;
+    }
+    #hits .go:hover {
+      text-decoration: underline;
+    }
+    #hits small {
+      border-radius: 5px;
+      padding: 3px 7px;
+      background: #ebece7;
+      white-space: nowrap;
+      font-size: 11px;
+      letter-spacing: 0;
+    }
+    #hits .live {
+      background: #dcede2;
+      color: #205e44;
+    }
+    .fav {
+      font-size: 20px;
+      background: none;
+      border: none;
+      padding: 8px;
+      color: #857453;
+    }
+    .fav[aria-pressed="true"] {
+      color: #b06a0b;
+    }
+    #more {
+      text-align: center;
+    }
+    #home .empty {
+      padding: 16px 0;
+    }
+    .logo {
+      cursor: pointer;
+    }
+    .crumb button {
+      padding: 0;
+      background: none;
+      border: none;
+      color: #205645;
+      font-size: 13px;
+    }
+    #key::placeholder {
+      font-size: 14px;
+    }
+    @media (max-width: 810px) {
+      #recs {
+        grid-template-columns: 1fr;
+      }
+      #hits {
+        grid-template-columns: 1fr;
+      }
+      #home {
+        padding: 0 4%;
+      }
+      #lead {
+        padding: 18px;
+        position: relative;
+      }
+      #lead h1 {
+        font-size: 24px;
+        max-width: 75%;
+      }
+      #lead p {
+        font-size: 13px;
+        max-width: 70%;
+      }
+      #lead svg {
+        position: absolute;
+        width: 25%;
+        right: 12px;
+        top: 25px;
+      }
+      #lead button {
+        padding: 8px 10px;
+      }
+      #recs button {
+        padding: 8px 13px;
+      }
+      #recs svg {
+        width: 54px;
+      }
+      #recs b {
+        margin: 0;
+        font-size: 15px;
+      }
+      #recs i {
+        display: none;
+      }
+      .sectiontitle {
+        margin: 22px 0 10px;
+      }
+      #home h2 {
+        font-size: 21px;
+      }
+      #filters button {
+        padding: 5px 10px;
+      }
+      #key::placeholder {
+        font-size: 12px;
+      }
+      header {
+        flex-wrap: wrap;
+      }
+      nav button {
+        padding: 6px 5px;
+        font-size: 13px;
+      }
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 540px) {
+      header {
+        flex-direction: column;
+        padding: 8px 2%;
+        height: auto;
+      }
+      nav {
+        width: 100%;
+        justify-content: space-between;
+      }
+      nav button {
+        flex: 1;
+        padding: 8px 3px;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+    }
+    main {
+      align-items: start;
+      gap: 3%;
+      margin: 16px auto;
+    }
+    .board {
+      min-width: 0;
+    }
+    #assist .bar {
+      margin: 0 0 9px;
+      padding: 0;
+      border: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    #assist .row,
+    #fast .row {
+      margin: 0;
+      gap: 5px;
+    }
+    #assist button,
+    #fast button {
+      padding: 7px 12px;
+      font-size: 14px;
+    }
+    #fast .row {
+      justify-content: center;
+    }
+    #panel .row {
+      margin: 10px 0;
+      gap: 6px;
+    }
+    #panel button {
+      padding: 8px 11px;
+    }
+    .fork {
+      padding: 10px 14px;
+      border-radius: 13px;
+      background: #e4efe6;
+    }
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 8px 0;
+    }
+    .pair svg {
+      display: block;
+      width: 100%;
+      margin-bottom: 5px;
+    }
+    .fork summary {
+      cursor: pointer;
+      color: #215649;
+      margin-top: 8px;
+    }
+    .fork .row {
+      margin-bottom: 0 !important;
+    }
+    .board {
+      position: sticky;
+      top: 10px;
+    }
+    #note:not(:empty) {
+      padding: 8px;
+      background: #fff2d5;
+      color: #674916;
+      border-radius: 8px;
+    }
+    @media (min-width: 811px) {
+      #fast button:not([onclick*="confirmTap"]) {
+        display: none;
+      }
+      main {
+        grid-template-columns: minmax(0, 1.5fr) minmax(345px, 1fr);
+      }
+    }
+    @media (max-width: 810px) {
+      .board {
+        position: static;
+      }
+      header {
+        gap: 3px;
+        padding: 6px 3%;
+      }
+      header .logo,
+      header > small,
+      body:has(#home[hidden]) .crumb {
+        display: none;
+      }
+      main {
+        margin: 6px auto;
+        display: block;
+        padding: 0 3%;
+      }
+      #assist .bar {
+        gap: 3px;
+      }
+      #assist small {
+        display: none;
+      }
+      #assist .row {
+        flex: 1;
+        flex-wrap: nowrap;
+      }
+      #assist button,
+      #fast button {
+        flex: 1;
+        white-space: nowrap;
+        padding: 8px 4px;
+        font-size: 13px;
+      }
+      #fast {
+        position: sticky;
+        top: 0;
+        background: #f6f5f0;
+        padding: 3px 0;
+        z-index: 2;
+      }
+      .legend {
+        margin: 4px 0;
+        font-size: 12px;
+      }
+      #panel {
+        margin: 10px auto;
+        padding: 13px;
+      }
+      #panel h1 {
+        font-size: 21px;
+        margin: 5px 0;
+      }
+      #panel .row {
+        gap: 5px;
+      }
+      #panel button {
+        font-size: 13px;
+        padding: 7px 9px;
+      }
+      #panel button[onclick^="jump(n"] {
+        display: none;
+      }
+    }
+  </style>
+  <header>
+    <div class="logo" onclick="backHome()"><i class="mark"></i>棋室</div>
+    <nav>
+      <button onclick="backHome()">首页</button
+      ><button onclick="tab(0)">学定式</button
+      ><button onclick="tab(3)">布局</button
+      ><button onclick="tab(1)">复习</button
+      ><button onclick="tab(2)">AI 对弈</button>
+    </nav>
+    <small>402V　/　围棋</small>
+  </header>
+  <div class="crumb">
+    <a href="/products">← Products</a>　 /　 <span id="where">定式研习</span>
+  </div>
+  <article id="home">
+    <section id="lead"></section>
+    <div class="sectiontitle">
+      <h2>接着练什么</h2>
+      <small>按浏览与答题记录推荐</small>
+    </div>
+    <div id="recs"></div>
+    <section id="library">
+      <div class="sectiontitle">
+        <h2>棋室目录</h2>
+        <small>定式 · 布局 · 复习</small>
+      </div>
+      <div class="search">
+        <input
+          type="search"
+          id="key"
+          placeholder="搜定式、布局、棋形…　例如：小尖、拆二、中国流"
+          aria-label="检索棋室"
+          oninput="searchRoom()"
+        /><button onclick="resetSearch()">重置</button>
+      </div>
+      <div id="filters"></div>
+      <div id="total" aria-live="polite"></div>
+      <div id="hits"></div>
+      <div id="more"></div>
+      <p class="muted">收藏和进度保存在当前浏览器。</p>
+    </section>
+  </article>
+  <main>
+    <section class="board">
+      <div id="assist"></div>
+      <canvas
+        id="c"
+        width="1440"
+        height="1440"
+        aria-label="围棋棋盘，点击交叉点落子"
+      ></canvas>
+      <div class="legend" id="legend" aria-live="polite"></div>
+      <div id="fast"></div>
+    </section>
+    <aside id="panel"></aside>
+  </main>
+  <article id="book" hidden>
+    <section>
+      <h2>差一颗子，换一种走法</h2>
+      <p>
+        先看右边有没有白
+        R9。已有接应，白可以长；少了接应，试试先扳，再向下拆。这里对比的是局部示范，全局选择还要看外围。
+      </p>
+      <div class="sources">
+        <button onclick="route(1);jump(7)">有接应</button
+        ><button onclick="route(2);jump(7)">脱先后长</button
+        ><button onclick="route(3);jump(7)">先扳再拆</button>
+      </div>
+    </section>
+  </article>
 
-
-
-
-
-
-
-
-
-
-<footer><span>棋室　/　Amou</span><details><summary>模型、规则与开源许可</summary>在浏览器内运行 Web KatRain 的 TypeScript 搜索与 KataGo g170e-b10c128-s1141046784-d204142634 网络，使用 TensorFlow.js 和 fflate。非原生全强度引擎。十九路，黑先，白贴 7.5，禁自杀及全局同形。双方停一手后简易数子，未自动判死，请把死子提净。仅在本机记住课程位置和棋局。<pre>MIT License
+  <footer>
+    <span>棋室　/　Amou</span>
+    <details>
+      <summary>模型、规则与开源许可</summary>
+      在浏览器内运行 Web KatRain 的 TypeScript 搜索与 KataGo
+      g170e-b10c128-s1141046784-d204142634 网络，使用 TensorFlow.js 和
+      fflate。非原生全强度引擎。十九路，黑先，白贴
+      7.5，禁自杀及全局同形。双方停一手后简易数子，未自动判死，请把死子提净。仅在本机记住课程位置和棋局。
+      <pre>
+MIT License
 
 Copyright (c) 2026 Web KatRain Contributors
 
@@ -295,62 +1314,1475 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.</pre></details></footer><script>
-let worker,loading;
-async function send(o){try{if(!worker){loading??=Promise.all(Array.from({length:6},async(_,i)=>{let r=await fetch('?part='+i);if(!r.ok)throw Error('model unavailable');return r.text()})).then(parts=>JSON.parse(parts.join('')));let data=await loading;if(o.id!==job)return;worker=new Worker(URL.createObjectURL(new Blob([Uint8Array.from(atob(data.bot),c=>c.charCodeAt(0))],{type:'text/javascript'})));worker.onmessage=e=>reply(e.data);worker.onerror=()=>{worker=null;reply({id:job,error:'worker'})};Object.assign(o,{base:data.base,simd:data.simd,net:data.net});loading=null}worker.postMessage(o)}catch{loading=null;reply({error:'load',id:o.id})}}
-const $=s=>document.getElementById(s),g=$('c').getContext('2d'),letters='ABCDEFGHJKLMNOPQRST',pt=s=>letters.indexOf(s[0])+19*(19-Number(s.slice(1))),nameOf=p=>p<0?'停一手':letters[p%19]+(19-Math.floor(p/19)),blank=()=>Array(361).fill(0),base='Q17 R15 P16 R12 L17 R9'.split(' '),lines=[base,base.concat('R16','Q15','P15'),[...base.slice(0,5),'—','R16','Q15','R10'],[...base.slice(0,5),'—','R16','S16','S17','R9']].map(l=>l.map(x=>x==='—'?-1:pt(x))),labels=['基本型','有接应','被逼','扳再拆'];let mode=0,line=1,n=0,hint=2,auto=null,question=0,qstep=0,peek=false,msg='',moves=[],boards=[blank()],job=0,busy='',info='',suggest=-2,visits=24,err='',preview=[],span,ox,step,offset;
-function xy(p){return [offset+(p%19-ox)*step,offset+Math.floor(p/19)*step]}
-function stone(p,color,num,ghost,last){if(p<0)return;let [x,y]=xy(p),r=step*.466;g.save();g.globalAlpha=ghost?.55:1;let grad=g.createRadialGradient(x-r*.38,y-r*.45,r*.05,x,y,r);grad.addColorStop(0,color===1?'#515350':'#fff');grad.addColorStop(1,color===1?'#101412':'#e2dfd9');g.fillStyle=grad;g.beginPath();g.arc(x,y,r,0,7);if(!ghost){g.shadowColor='#4a2e2077';g.shadowBlur=r*.14;g.shadowOffsetY=r*.12}g.fill();g.shadowColor='transparent';if(ghost||last){g.globalAlpha=1;g.strokeStyle=ghost?'#20634d':'#c86137';g.lineWidth=step*.044;if(ghost)g.setLineDash([r*.26,r*.14]);g.stroke()}g.fillStyle=color===1?'white':'#10261e';g.font='600 '+step*.41+'px system-ui';g.fillText(num,x,y+step*.014);g.restore()}
-function draw(b,nums,gh,last){span=full()?19:12;ox=19-span;step=1440/(span+.7);offset=step*.85;g.textAlign='center';g.textBaseline='middle';let grad=g.createLinearGradient(0,0,1280,1440);grad.addColorStop(0,'#f5d297');grad.addColorStop(1,'#deb173');g.fillStyle=grad;g.fillRect(0,0,1440,1440);for(let i=0;i<1100;i++){g.fillStyle='rgba(95,51,9,'+(.012+.012*Math.sin(i*324))+')';g.fillRect(i*1.32,0,1,1440)}g.font='500 '+step*.29+'px system-ui';g.fillStyle='#775630';g.strokeStyle='#705332';g.lineWidth=step*.018;for(let i=0;i<span;i++){let t=offset+i*step;g.beginPath();g.moveTo(t,offset);g.lineTo(t,full()?1440-offset:1440);g.moveTo(full()?offset:0,t);g.lineTo(1440-offset,t);g.stroke();g.fillText(letters[ox+i],t,offset*.42);g.fillText(19-i,1440-offset*.42,t)}for(let x of [3,9,15])for(let y of [3,9,15])if(x>=ox&&y<span){g.beginPath();g.arc(...xy(y*19+x),step*.077,0,7);g.fill()}b.forEach((z,p)=>{if(z)stone(p,z,nums[p]||'',false,p===last)});for(let [p,z,j] of gh)if(!b[p])stone(p,z,j,true,false)}
-const btn=(title,action,on=false,off=false)=>`<button ${off?'disabled':''} class="${on?'on':''}" onclick="${action}">${title}</button>`,row=(...x)=>'<div class=row>'+x.join('')+'</div>',guide=(a,b)=>`<div id=guide><b>${a}</b>${b}</div>`,head=(a,b)=>`<div class=tag>${a}</div><h1>${b}</h1>`;
-function stop(){once=false;clearInterval(auto);auto=null}function tab(i){visibleHome(false);stop();mode=i;msg='';if(i!==2){suggest=-2;preview=[]}render()}function route(i){stop();line=i;n=0;hint=2;msg='';render()}function jump(i){stop();msg='';n=i;msg='';render()}function play(){if(auto)stop();else{if(n===lines[line].length)n=0;auto=setInterval(()=>{n++;if(n>=lines[line].length)stop();render()},1050)}render()}
-function lesson(){let l=lines[line],b=blank(),nums={},gh=[];l.forEach((p,i)=>{if(p<0)return;if(i<n){b[p]=i%2+1;nums[p]=i+1}else if(hint===2||hint===1&&i===n)gh.push([p,i%2+1,i+1])});draw(b,nums,gh,l[n-1]);let t=['黑先，从右上角的小目开始。','黑占小目，白从右边低挂。','黑用小尖照顾角，向上边发展。','白只有一颗挂角子。沿右边隔两个空点拆开，先找个落脚处。','白已经拆二。黑可以沿上边超大飞。',line>=2?'这里把白第六手放在别处。点「下一手」模拟脱先。':'再往下拆二，给以后应对尖顶留出空间。','黑可以尖顶，试探右边的接应。',line===1?'下方已有白 R9，白可以向中腹长。':line===2?'试试照样长，看看黑从哪里逼。':'下方少了白 R9，先在外侧扳一下。',line===1?'黑压，兼顾角和上边。':line===2?'黑从下面逼住，白的活动空间变小了。':'黑应在角上，白别再纠缠。','现在回到右边，补上之前没拆的一手。'];let done=n===l.length;let text=line===4?['先摆黑小目。','白低挂。','这次黑不小尖，直接尖顶。','白向中腹长，形成两子。','黑向上边展开。','白有两子，可以拆三。','练习从小目开始编号，末手白 R11。'][n]:done?['白 4 安顿挂角子，白 6 为以后留出空间。切到「有接应」看后续。','白有接应，长出后黑压。换到「被逼」，只拿走白 R9 再看。','白 R12 和黑 R10 之间只剩一个空点。切到「扳再拆」重试。','扳是为了抽身，白 10 才是重点。它落在基本型白 6 的位置。'][line]:t[n];$('legend').textContent=(wide?'十九路':'右上角局部')+' · '+n+'/'+l.length+' 手　'+(l.includes(-1)?'白 6 脱先，不虚构落点':'虚线为预演');return head('定式　/　小目低挂',line===4?'先尖顶，白拆多远？':'小尖之后，怎么拆？')+row(...labels.map((x,i)=>btn(x,`route(${i})`,i===line)))+row(btn('全谱预演','showAll()',n===0&&hint===2),btn('结果图','jump(lines[line].length)'),btn(wide?'放大局部':'看全盘','wide=!wide;render()'))+guide(done?'本段完成':`${n%2?'白':'黑'}走 · 第 ${n+1} 手`+(hint?'　'+(l[n]===-1?'脱先':nameOf(l[n])):''),done||hint?text:l[n]===-1?'本手在别处，点下一手。':'自己试着摆下一手。')+row(btn('起点','jump(0)'),btn('上一步','jump(n-1)',false,!n),btn(auto?'暂停':'播放','play()',true),btn('下一手','jump(n+1)',false,done))+tools()+row(btn('遮图复习 →','tab(1)'),btn('下盘棋','tab(2)'))}
-function quiz(i){question=i;qstep=0;peek=false;msg='';render()}function qline(){return lines[question?1:3]}function review(){let l=qline(),b=blank();l.slice(0,7+qstep).forEach((p,i)=>{if(p>=0)b[p]=i%2+1});let p=l[7+qstep];draw(b,{},l.slice(7+qstep,7+qstep+(guideCount()===2?10:guideCount())).map((v,j)=>[v,2-j%2,j+1]),l[6+qstep]);$('legend').textContent='白先　·　点击交叉点作答';return head('回忆练习　/　'+(question+1)+' OF 2','黑尖顶，白怎么应？')+row(btn('未拆','quiz(0)',!question),btn('已拆','quiz(1)',question))+guide(p===undefined?'完成本题':qstep?'黑已经应了，下一手呢？':'轮白走',p===undefined?(question?'下方已有接应，白可长出。':'先扳再拆，把右边的空间留住。'):guideCount()?'虚线表示本课示范。':'请在棋盘上落子。')+row(btn('重来','quiz(question)'),p===undefined?btn('换一题','quiz(1-question)',true):'')+tools()+btn('回看讲解','tab(0);route(question?1:3);jump(7)')}
-const nb=p=>[p%19?p-1:-1,p%19<18?p+1:-1,p-19,p+19].filter(i=>i>=0&&i<361);function chain(b,p){let set=new Set([p]),libs=new Set();for(let a of set)for(let j of nb(a)){if(b[j]===b[p])set.add(j);else libs.add(b[j]?b[j]:0)}return [set,libs]}
-function trial(p,z){let b=boards.at(-1).slice();if(p<0)return b;if(p>=361||b[p])return;b[p]=z;for(let a of nb(p))if(b[a]===3-z){let [set,libs]=chain(b,a);if(!libs.has(0))for(let i of set)b[i]=0}if(!chain(b,p)[1].has(0)||boards.some(x=>x.join('')===b.join('')))return;return b}
-function ended(){return moves.length>=2&&moves.at(-1)<0&&moves.at(-2)<0}function score(){let b=boards.at(-1),tot=[0,0,7.5],seen=new Set();b.forEach((z,p)=>{if(z)tot[z]++;else if(!seen.has(p)){let [a,l]=chain(b,p);for(let i of a)seen.add(i);if(l.size===1)tot[[...l][0]]+=a.size}});return `粗估：黑 ${tot[1]} · 白 ${tot[2]}（含贴目）。未判死，非正式结果。`}
-function place(p){let b=trial(p,moves.length%2+1);if(!b)return false;moves.push(p);boards.push(b);suggest=-2;preview=[];return true}
-function ask(h=false){if(busy||ended())return;busy=h?'提示':'应手';err='';render();try{send({id:++job,moves,boards:boards.slice(-3),visits})}catch(e){busy='';err=String(e);render()}}
-function human(p){if(busy||moves.length%2||ended())return;if(!place(p)){msg='这里不能落子，请检查占点、自杀或重复局面。';render();return}msg='';if(!ended())ask();else render()}
-function reply(o){if(o.id!==job)return;let h=busy==='提示';busy='';if(o.error){err='引擎未能运行，请用桌面 Chrome 打开。';console.error(o.error);render();return}let pos=m=>m.x<0||m.y<0||m.y>=19?-1:m.y*19+m.x;let pick=o.moves.find(m=>trial(pos(m),moves.length%2+1));if(!pick){err='未取得可用应手，请重试。';render();return}let p=pos(pick);info=`${o.visits} 次搜索访问 · ${o.time} ms · ${o.engine}`;if(h){suggest=p;preview=[];for(let v of pick.pv.slice(0,5)){if(!/^[A-HJ-T](?:1[0-9]|[1-9])$/.test(v)||boards.at(-1)[pt(v)]||preview.includes(pt(v)))break;preview.push(pt(v))}if(p>=0&&preview[0]!==p)preview=[p];msg='AI 候选：'+nameOf(p)+'。虚线是搜索预演，不是固定定式。'}else{once=false;place(p);msg=''}render()}
-function undo(all=false){job++;busy='';suggest=-2;msg=info=err='';let len=all?0:Math.max(0,moves.length-(moves.length%2?1:2));moves.length=len;boards.length=len+1;render()}
-function ai(){let mt=suggest===-2&&guideCount()?matchCourse():null;if(mt&&guideCount()===1)mt.gh=mt.gh.slice(0,1);let last=moves.at(-1),done=ended();draw(boards.at(-1),{},suggest>=0?preview.map((p,i)=>[p,i%2+1,i+1]):(mt?.gh||[]),last);$('legend').textContent='十九路　·　你执黑　/　AI 执白　·　'+moves.length+' 手';return head('KATAGO　/　B10 · 本机推理','与 AI 对弈')+guide(done?'双方停一手':busy?'AI 正在计算'+busy+'…':moves.length%2?'等待白棋':'轮你执黑',done?score():err||((last===undefined?'点棋盘开始。':(moves.length%2?'黑':'白')+' · '+nameOf(last)+'。')+(busy?' 首次加载引擎，稍候。':'点击空交叉点落子。')))+`<small>${info||'本机计算 · 不上传棋谱'}</small>`+row(btn('快速','visits=12;render()',visits===12,!!busy),btn('日常','visits=24;render()',visits===24,!!busy),btn('深想','visits=80;render()',visits===80,!!busy))+row(btn('悔棋','undo()',false,!moves.length&&!busy),btn('停一手','human(-1)',false,!!busy||done||!!(moves.length%2)),btn(moves.length%2?'重试应手':suggest!==-2?'收起预演':'AI 提示',suggest!==-2?`suggest=-2;preview=[];msg='';render()`:'ask(!(moves.length%2))',true,!!busy||done||(!aid[2]&&!(moves.length%2))))+(mt?`<p class=hot>原谱预演 · ${mt.title}（一种走法，不是 AI 预测）</p>`:'')+tools()+row(btn('重新开局','if(!moves.length||confirm("清空本盘？"))undo(true)'))+'<small>双方停一手结束 · 简易数子，死子请先提净。进度保存在此浏览器。</small>'}
-const refs=[["P07 05:03\u201305:20", "https://www.bilibili.com/video/BV1Ty4y1k7kk?p=7&t=303"], ["P07 48:22\u201348:31", "https://www.bilibili.com/video/BV1Ty4y1k7kk?p=7&t=2902"], ["P08 48:13\u201348:21", "https://www.bilibili.com/video/BV1Ty4y1k7kk?p=8&t=2893"], ["P08 48:36\u201349:20", "https://www.bilibili.com/video/BV1Ty4y1k7kk?p=8&t=2916"], ["P08 49:58\u201350:30", "https://www.bilibili.com/video/BV1Ty4y1k7kk?p=8&t=2998"]],notes=["黑 3 在 P16 小尖，朝上边发展。老师随后切换到小飞对照。先分清黑怎么应挂，再选白棋的距离。", "黑没有贴上来尖顶，白就没有借应手长成两颗子。此刻白 R15 还单薄，走 R12，隔着 R14、R13 两个空点。这和直接尖顶后的立二拆三不同。", "黑 5 由 Q17 向 L17 展开，白 6 从 R12 拆到 R9。第一拆安顿挂角子，第二拆为以后的尖顶留接应。注意视频右上角。", "黑 R16 尖顶，白 Q15 长，黑 P15 压。老师强调黑既想照顾角，又想兼顾上边。白有 R9 接应，可以把这手棋用在向中腹出头上。", "白若仍长，黑 R10 一逼，和白 R12 之间只剩 R11。退回尖顶处，改走白 S16 扳、黑 S17 应、白 R9 拆。关键是第三手回到了原来的拆二点。"],titles=["黑不尖顶，改走小尖", "小尖后，白先拆二", "超大飞之后，再拆二", "下方有接应，白长", "少了白 R9，换个次序"];
-lines.push('Q17 R15 R16 Q15 O17 R11'.split(' ').map(pt));
-let aid=[2,0,2,2],once=false;
-function level(v){stop();aid[mode]=v;once=false;peek=false;msg='';if(mode===2&&busy==='提示'){job++;busy=''}suggest=-2;preview=[];render()}
-function tools(){let v=aid[mode];return '<div class=bar><small>'+(mode===2?'教材辅助 · 与 AI 搜索分开':'提示程度')+'</small>'+row(...['无辅助','单步','全谱','主动提示'].map((t,i)=>btn(t,`level(${i})`,i===v)))+(v===3?row(btn(once?'收起提示':'提示这一步','once=!once;render()',once)):'')+'</div>'}
-function guideCount(){let v=aid[mode];return v===3?Number(once):v}
-function contextNote(){let i=line===1&&n>=6?3:(line===2||line===3)&&n>=6?4:n<3?0:n<=4?1:2;return `<div class=quote><small>变化解读</small><p>${line===4?'直接尖顶使白长出，白方两子站稳，可以拆得远一点。':notes[i]}</p>${line===4?'':`<a rel="noopener noreferrer" target="_blank" href="${refs[i][1]}">回看 B 站讲解 · ${refs[i][0]} ↗</a>`}</div>`}
+SOFTWARE.</pre
+      >
+    </details>
+  </footer>
+  <script>
+    const engineHashes = [
+      "5a28325045fd5a54a0531ac02c9cd10dca724e06e3dffafec8e93b58efa35677",
+      "7fde54525fb39a3d2580bcfea80a54490d4e77369f93c103c86266f170445e02",
+      "26a2d557e52066442ca16c95682af962b69547ce6ee044785787e909f5ca8569",
+      "147a467b52164ae57c643247e15b0030ebeede8783fea8c9822a193826066817",
+      "86d9ba0d29d1fb42397aea73734684d550bb39b1f229709164f0401dcf6c6d49",
+      "2fa5f1828a8dce18e1363f6a37e37579f4af809d6cca2a99638b7d1147c8c470",
+    ];
+    let worker,
+      loading,
+      stage = "";
+    async function fetchModel() {
+      let done = 0;
+      const parts = await Promise.all(
+        engineHashes.map(async (hash, i) => {
+          const url = "?part=" + i + "&v=" + hash;
+          for (let retry = 0; retry < 2; retry++) {
+            let response = await fetch(url, {
+              cache: retry ? "reload" : "default",
+            });
+            if (!response.ok) throw Error("model");
+            let bytes = await response.arrayBuffer();
+            let actual = Array.from(
+              new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
+              (v) => v.toString(16).padStart(2, "0"),
+            ).join("");
+            if (actual !== hash) continue;
+            stage = "载入模型 " + ++done + " / 6";
+            if (!onHome && mode === 2 && busy) render();
+            return new TextDecoder().decode(bytes);
+          }
+          throw Error("version");
+        }),
+      );
+      return JSON.parse(parts.join(""));
+    }
 
+    async function send(o) {
+      try {
+        if (!worker) {
+          stage = "正在载入模型";
+          loading ??= fetchModel();
+          let data = await loading;
+          if (o.id !== job) return;
+          stage = "初始化并计算…";
+          if (!onHome && mode === 2) render();
+          worker = new Worker(
+            URL.createObjectURL(
+              new Blob(
+                [Uint8Array.from(atob(data.bot), (c) => c.charCodeAt(0))],
+                { type: "text/javascript" },
+              ),
+            ),
+          );
+          worker.onmessage = (e) => reply(e.data);
+          worker.onerror = () => {
+            worker = null;
+            reply({ id: job, error: "worker" });
+          };
+          Object.assign(o, { base: data.base, simd: data.simd, net: data.net });
+          loading = null;
+        }
+        if (!o.net) stage = "正在计算…";
+        worker.postMessage(o);
+      } catch {
+        loading = null;
+        reply({ error: "load", id: o.id });
+      }
+    }
+    const $ = (s) => document.getElementById(s),
+      g = $("c").getContext("2d"),
+      letters = "ABCDEFGHJKLMNOPQRST",
+      pt = (s) => letters.indexOf(s[0]) + 19 * (19 - Number(s.slice(1))),
+      nameOf = (p) =>
+        p < 0 ? "停一手" : letters[p % 19] + (19 - Math.floor(p / 19)),
+      blank = () => Array(361).fill(0),
+      base = "Q17 R15 P16 R12 L17 R9".split(" "),
+      lines = [
+        base,
+        base.concat("R16", "Q15", "P15"),
+        [...base.slice(0, 5), "—", "R16", "Q15", "R10"],
+        [...base.slice(0, 5), "—", "R16", "S16", "S17", "R9"],
+      ].map((l) => l.map((x) => (x === "—" ? -1 : pt(x)))),
+      labels = ["基本型", "有接应", "被逼", "扳再拆", "直接尖顶"];
+    let mode = 0,
+      line = 1,
+      n = 0,
+      hint = 2,
+      auto = null,
+      question = 0,
+      qstep = 0,
+      peek = false,
+      msg = "",
+      moves = [],
+      boards = [blank()],
+      job = 0,
+      busy = "",
+      info = "",
+      suggest = -2,
+      visits = 24,
+      err = "",
+      preview = [],
+      span,
+      ox,
+      step,
+      offset;
+    function xy(p) {
+      p = rotatePoint(p, turn());
+      return [
+        offset + ((p % 19) - ox) * step,
+        offset + (Math.floor(p / 19) - oy) * step,
+      ];
+    }
+    function stone(p, color, num, ghost, last) {
+      if (p < 0) return;
+      let [x, y] = xy(p),
+        r = step * 0.466;
+      g.save();
+      g.globalAlpha = ghost ? 0.55 : 1;
+      let grad = g.createRadialGradient(
+        x - r * 0.38,
+        y - r * 0.45,
+        r * 0.05,
+        x,
+        y,
+        r,
+      );
+      grad.addColorStop(0, color === 1 ? "#515350" : "#fff");
+      grad.addColorStop(1, color === 1 ? "#101412" : "#e2dfd9");
+      g.fillStyle = grad;
+      g.beginPath();
+      g.arc(x, y, r, 0, 7);
+      if (!ghost) {
+        g.shadowColor = "#4a2e2077";
+        g.shadowBlur = r * 0.14;
+        g.shadowOffsetY = r * 0.12;
+      }
+      g.fill();
+      g.shadowColor = "transparent";
+      if (ghost || last) {
+        g.globalAlpha = 1;
+        g.strokeStyle = ghost ? "#20634d" : "#c86137";
+        g.lineWidth = step * 0.044;
+        if (ghost) g.setLineDash([r * 0.26, r * 0.14]);
+        g.stroke();
+      }
+      g.fillStyle = color === 1 ? "white" : "#10261e";
+      g.font = "600 " + step * 0.41 + "px system-ui";
+      g.fillText(num, x, y + step * 0.014);
+      g.restore();
+    }
+    function draw(b, nums, gh, last) {
+      span = full() ? 19 : 12;
+      ox = turn() >= 2 ? 0 : 19 - span;
+      oy = [1, 2].includes(turn()) ? 19 - span : 0;
+      step = 1440 / (span + 0.7);
+      offset = step * 0.85;
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      let grad = g.createLinearGradient(0, 0, 1280, 1440);
+      grad.addColorStop(0, "#f5d297");
+      grad.addColorStop(1, "#deb173");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 1440, 1440);
+      for (let i = 0; i < 1100; i++) {
+        g.fillStyle =
+          "rgba(95,51,9," + (0.012 + 0.012 * Math.sin(i * 324)) + ")";
+        g.fillRect(i * 1.32, 0, 1, 1440);
+      }
+      g.font = "500 " + step * 0.29 + "px system-ui";
+      g.fillStyle = "#775630";
+      g.strokeStyle = "#705332";
+      g.lineWidth = step * 0.018;
+      for (let i = 0; i < span; i++) {
+        let t = offset + i * step;
+        g.beginPath();
+        g.moveTo(t, oy ? 0 : offset);
+        g.lineTo(t, oy || full() ? 1440 - offset : 1440);
+        g.moveTo(ox ? 0 : offset, t);
+        g.lineTo(ox || full() ? 1440 - offset : 1440, t);
+        g.stroke();
+        g.fillText(letters[ox + i], t, offset * 0.42);
+        g.fillText(19 - oy - i, 1440 - offset * 0.42, t);
+      }
+      for (let x of [3, 9, 15])
+        for (let y of [3, 9, 15])
+          if (x >= ox && x < ox + span && y >= oy && y < oy + span) {
+            g.beginPath();
+            g.arc(
+              offset + (x - ox) * step,
+              offset + (y - oy) * step,
+              step * 0.077,
+              0,
+              7,
+            );
+            g.fill();
+          }
+      b.forEach((z, p) => {
+        if (z) stone(p, z, nums[p] || "", false, p === last);
+      });
+      for (let [p, z, j] of gh) if (!b[p]) stone(p, z, j, true, false);
+    }
+    const btn = (title, action, on = false, off = false) =>
+        `<button ${off ? "disabled" : ""} class="${on ? "on" : ""}" onclick="${action}">${title}</button>`,
+      row = (...x) => "<div class=row>" + x.join("") + "</div>",
+      guide = (a, b) => `<div id=guide><b>${a}</b>${b}</div>`,
+      head = (a, b) => `<div class=tag>${a}</div><h1>${b}</h1>`;
+    function stop() {
+      once = false;
+      clearInterval(auto);
+      auto = null;
+    }
+    function tab(i) {
+      sandbox = null;
+      if (i === 1 && !stat().attempt) begin(question);
+      visibleHome(false);
+      stop();
+      mode = i;
+      msg = "";
+      if (i !== 2) {
+        suggest = -2;
+        preview = [];
+      }
+      render();
+    }
+    function jump(i) {
+      sandbox = null;
+      stop();
+      msg = "";
+      n = i;
+      msg = "";
+      render();
+    }
+    function play() {
+      if (auto) stop();
+      else {
+        if (n === lines[line].length) n = 0;
+        auto = setInterval(() => {
+          n++;
+          if (n >= lines[line].length) stop();
+          render();
+        }, 1050);
+      }
+      render();
+    }
+    function lesson() {
+      if (sandbox) return lab();
+      let l = lines[line],
+        b = blank(),
+        nums = {},
+        gh = [];
+      l.forEach((p, i) => {
+        if (p < 0) return;
+        if (i < n) {
+          b[p] = (i % 2) + 1;
+          nums[p] = i + 1;
+        } else if (hint === 2 || (hint === 1 && i === n))
+          gh.push([p, (i % 2) + 1, i + 1]);
+      });
+      draw(b, nums, gh, l[n - 1]);
+      let t = [
+        "黑先，从右上角的小目开始。",
+        "黑占小目，白从右边低挂。",
+        "黑用小尖照顾角，向上边发展。",
+        "白只有一颗挂角子。沿右边隔两个空点拆开，先找个落脚处。",
+        "白已经拆二。黑可以沿上边超大飞。",
+        line >= 2
+          ? "这里把白第六手放在别处。点「下一手」模拟脱先。"
+          : "再往下拆二，给以后应对尖顶留出空间。",
+        "黑可以尖顶，试探右边的接应。",
+        line === 1
+          ? "下方已有白 R9，白可以向中腹长。"
+          : line === 2
+            ? "试试照样长，看看黑从哪里逼。"
+            : "下方少了白 R9，先在外侧扳一下。",
+        line === 1
+          ? "黑压，兼顾角和上边。"
+          : line === 2
+            ? "黑从下面逼住，白的活动空间变小了。"
+            : "黑应在角上，白别再纠缠。",
+        "现在回到右边，补上之前没拆的一手。",
+      ];
+      let done = n === l.length;
+      let text =
+        line === 4
+          ? [
+              "先摆黑小目。",
+              "白低挂。",
+              "这次黑不小尖，直接尖顶。",
+              "白向中腹长，形成两子。",
+              "黑向上边展开。",
+              "白有两子，可以拆三。",
+              "练习从小目开始编号，末手白 R11。",
+            ][n]
+          : done
+            ? [
+                "白 4 安顿挂角子，白 6 为以后留出空间。切到「有接应」看后续。",
+                "白有接应，长出后黑压。换到「被逼」，只拿走白 R9 再看。",
+                "白 R12 和黑 R10 之间只剩一个空点。切到「扳再拆」重试。",
+                "扳是为了抽身，白 10 才是重点。它落在基本型白 6 的位置。",
+              ][line]
+            : t[n];
+      $("legend").textContent =
+        (wide ? "十九路" : "右上角局部") +
+        " · " +
+        n +
+        "/" +
+        l.length +
+        " 手　" +
+        (l.includes(-1) ? "白 6 脱先，不虚构落点" : "虚线为预演");
+      return (
+        head(
+          "定式　/　小目低挂",
+          line === 4
+            ? "先尖顶，白拆多远？"
+            : n >= 7
+              ? "白该长，还是扳？"
+              : "小尖之后，怎么拆？",
+        ) +
+        forkOptions() +
+        row(...labels.map((x, i) => btn(x, `route(${i})`, i === line))) +
+        row(
+          btn("全谱预演", "showAll()", n === 0 && hint === 2),
+          btn("结果图", "jump(lines[line].length)"),
+          btn(wide ? "放大局部" : "看全盘", "wide=!wide;render()"),
+        ) +
+        guide(
+          done
+            ? "本段完成"
+            : `${n % 2 ? "白" : "黑"}走 · 第 ${n + 1} 手` +
+                (hint ? "　" + (l[n] === -1 ? "脱先" : nameOf(l[n])) : ""),
+          done || hint
+            ? text
+            : l[n] === -1
+              ? "本手在别处，点下一手。"
+              : "自己试着摆下一手。",
+        ) +
+        row(
+          btn("起点", "jump(0)"),
+          btn("上一步", "jump(n-1)", false, !n),
+          btn(auto ? "暂停" : "播放", "play()", true),
+          btn("下一手", "jump(n+1)", false, done),
+        ) +
+        row(
+          btn("返回分歧", `jump(${previousFork()})`, false, n < 3),
+          btn("自由试下", "startLab()"),
+        ) +
+        row(
+          btn(
+            line === 1 || line === 0
+              ? "复习有接应"
+              : line === 4
+                ? "对照小尖题"
+                : "复习无接应",
+            "follow()",
+          ),
+          btn("去对弈室", "tab(2)"),
+        )
+      );
+    }
+    const nb = (p) =>
+      [p % 19 ? p - 1 : -1, p % 19 < 18 ? p + 1 : -1, p - 19, p + 19].filter(
+        (i) => i >= 0 && i < 361,
+      );
+    function chain(b, p) {
+      let set = new Set([p]),
+        libs = new Set();
+      for (let a of set)
+        for (let j of nb(a)) {
+          if (b[j] === b[p]) set.add(j);
+          else libs.add(b[j] ? b[j] : 0);
+        }
+      return [set, libs];
+    }
+    function trial(p, z, history = boards) {
+      let b = history.at(-1).slice();
+      if (p < 0) return b;
+      if (p >= 361 || b[p]) return;
+      b[p] = z;
+      for (let a of nb(p))
+        if (b[a] === 3 - z) {
+          let [set, libs] = chain(b, a);
+          if (!libs.has(0)) for (let i of set) b[i] = 0;
+        }
+      if (
+        !chain(b, p)[1].has(0) ||
+        history.some((x) => x.join("") === b.join(""))
+      )
+        return;
+      return b;
+    }
+    function ended() {
+      return moves.length >= 2 && moves.at(-1) < 0 && moves.at(-2) < 0;
+    }
+    function score() {
+      let b = boards.at(-1),
+        tot = [0, 0, 7.5],
+        seen = new Set();
+      b.forEach((z, p) => {
+        if (z) tot[z]++;
+        else if (!seen.has(p)) {
+          let [a, l] = chain(b, p);
+          for (let i of a) seen.add(i);
+          if (l.size === 1) tot[[...l][0]] += a.size;
+        }
+      });
+      return `粗估：黑 ${tot[1]} · 白 ${tot[2]}（含贴目）。未判死，非正式结果。`;
+    }
+    function place(p) {
+      let b = trial(p, (moves.length % 2) + 1);
+      if (!b) return false;
+      moves.push(p);
+      boards.push(b);
+      suggest = -2;
+      preview = [];
+      return true;
+    }
+    function ask(h = false) {
+      stage = worker ? "正在计算…" : "准备引擎…";
+      if (busy || ended()) return;
+      busy = h ? "提示" : "应手";
+      err = "";
+      render();
+      try {
+        send({ id: ++job, moves, boards: boards.slice(-3), visits });
+      } catch (e) {
+        busy = "";
+        err = String(e);
+        render();
+      }
+    }
+    function human(p) {
+      if (busy || moves.length % 2 || ended()) return;
+      if (!place(p)) {
+        msg = "这里不能落子，请检查占点、自杀或重复局面。";
+        render();
+        return;
+      }
+      msg = "";
+      if (!ended()) ask();
+      else render();
+    }
+    function reply(o) {
+      if (o.id !== job) return;
+      let h = busy === "提示";
+      busy = "";
+      if (o.error) {
+        worker?.terminate();
+        worker = null;
+        loading = null;
+        err = "引擎加载或计算失败，请重试。其他课程仍可使用。";
+        console.error(o.error);
+        render();
+        return;
+      }
+      let pos = (m) => (m.x < 0 || m.y < 0 || m.y >= 19 ? -1 : m.y * 19 + m.x);
+      let pick = o.moves.find((m) => trial(pos(m), (moves.length % 2) + 1));
+      if (!pick) {
+        err = "未取得可用应手，请重试。";
+        render();
+        return;
+      }
+      let p = pos(pick);
+      info = `${o.visits} 次搜索访问 · ${o.time} ms · ${o.engine}`;
+      if (h) {
+        suggest = p;
+        preview = [];
+        for (let v of pick.pv.slice(0, 5)) {
+          if (
+            !/^[A-HJ-T](?:1[0-9]|[1-9])$/.test(v) ||
+            boards.at(-1)[pt(v)] ||
+            preview.includes(pt(v))
+          )
+            break;
+          preview.push(pt(v));
+        }
+        if (p >= 0 && preview[0] !== p) preview = [p];
+        msg = "AI 候选：" + nameOf(p) + "。虚线是搜索预演，不是固定定式。";
+      } else {
+        once = false;
+        place(p);
+        msg = "";
+      }
+      render();
+    }
+    function undo(all = false) {
+      job++;
+      busy = "";
+      suggest = -2;
+      msg = info = err = "";
+      let len = all
+        ? 0
+        : Math.max(0, moves.length - (moves.length % 2 ? 1 : 2));
+      moves.length = len;
+      boards.length = len + 1;
+      render();
+    }
+    function ai() {
+      let mt = suggest === -2 && guideCount() ? matchCourse() : null;
+      if (mt && guideCount() === 1) mt.gh = mt.gh.slice(0, 1);
+      let last = moves.at(-1),
+        done = ended();
+      draw(
+        boards.at(-1),
+        {},
+        suggest >= 0
+          ? preview.map((p, i) => [p, (i % 2) + 1, i + 1])
+          : mt?.gh || [],
+        last,
+      );
+      $("legend").textContent =
+        "十九路　·　你执黑　/　AI 执白　·　" + moves.length + " 手";
+      return (
+        head("KATAGO　/　B10 · 本机推理", "与 AI 对弈") +
+        guide(
+          done
+            ? "双方停一手"
+            : busy
+              ? "AI 正在计算" + busy + "…"
+              : moves.length % 2
+                ? "等待白棋"
+                : "轮你执黑",
+          done
+            ? score()
+            : err ||
+                (last === undefined
+                  ? "点棋盘开始。"
+                  : (moves.length % 2 ? "黑" : "白") +
+                    " · " +
+                    nameOf(last) +
+                    "。") +
+                  (busy ? " " + (stage || "准备引擎…") : "点击空交叉点落子。"),
+        ) +
+        `<small>${info || "本机计算 · 不上传棋谱"}</small>` +
+        row(
+          btn("快速", "visits=12;render()", visits === 12, !!busy),
+          btn("日常", "visits=24;render()", visits === 24, !!busy),
+          btn("深想", "visits=80;render()", visits === 80, !!busy),
+        ) +
+        row(
+          btn("悔棋", "undo()", false, !moves.length && !busy),
+          btn(
+            "停一手",
+            "human(-1)",
+            false,
+            !!busy || done || !!(moves.length % 2),
+          ),
+          btn(
+            moves.length % 2
+              ? "重试应手"
+              : suggest !== -2
+                ? "收起预演"
+                : "AI 提示",
+            suggest !== -2
+              ? `suggest=-2;preview=[];msg='';render()`
+              : "ask(!(moves.length%2))",
+            true,
+            !!busy || done || (!aid[2] && !(moves.length % 2)),
+          ),
+        ) +
+        (mt
+          ? `<p class=hot>原谱预演 · ${mt.title}（一种走法，不是 AI 预测）</p>`
+          : "") +
+        row(
+          btn("重新开局", 'if(!moves.length||confirm("清空本盘？"))undo(true)'),
+        ) +
+        "<small>双方停一手结束 · 简易数子，死子请先提净。进度保存在此浏览器。</small>"
+      );
+    }
+    const refs = [
+        [
+          "P07 05:03\u201305:20",
+          "https://www.bilibili.com/video/BV1Ty4y1k7kk?p=7&t=303",
+        ],
+        [
+          "P07 48:22\u201348:31",
+          "https://www.bilibili.com/video/BV1Ty4y1k7kk?p=7&t=2902",
+        ],
+        [
+          "P08 48:13\u201348:21",
+          "https://www.bilibili.com/video/BV1Ty4y1k7kk?p=8&t=2893",
+        ],
+        [
+          "P08 48:36\u201349:20",
+          "https://www.bilibili.com/video/BV1Ty4y1k7kk?p=8&t=2916",
+        ],
+        [
+          "P08 49:58\u201350:30",
+          "https://www.bilibili.com/video/BV1Ty4y1k7kk?p=8&t=2998",
+        ],
+      ],
+      notes = [
+        "黑 3 在 P16 小尖，朝上边发展。老师随后切换到小飞对照。先分清黑怎么应挂，再选白棋的距离。",
+        "黑没有贴上来尖顶，白就没有借应手长成两颗子。此刻白 R15 还单薄，走 R12，隔着 R14、R13 两个空点。这和直接尖顶后的立二拆三不同。",
+        "黑 5 由 Q17 向 L17 展开，白 6 从 R12 拆到 R9。第一拆安顿挂角子，第二拆为以后的尖顶留接应。注意视频右上角。",
+        "黑 R16 尖顶，白 Q15 长，黑 P15 压。老师强调黑既想照顾角，又想兼顾上边。白有 R9 接应，可以把这手棋用在向中腹出头上。",
+        "白若仍长，黑 R10 一逼，和白 R12 之间只剩 R11。退回尖顶处，改走白 S16 扳、黑 S17 应、白 R9 拆。关键是第三手回到了原来的拆二点。",
+      ],
+      titles = [
+        "黑不尖顶，改走小尖",
+        "小尖后，白先拆二",
+        "超大飞之后，再拆二",
+        "下方有接应，白长",
+        "少了白 R9，换个次序",
+      ];
+    lines.push("Q17 R15 R16 Q15 O17 R11".split(" ").map(pt));
+    let aid = [2, 0, 2, 2],
+      once = false;
+    function level(v) {
+      stop();
+      aid[mode] = v;
+      once = false;
+      peek = false;
+      msg = "";
+      if (mode === 2 && busy === "提示") {
+        job++;
+        busy = "";
+      }
+      suggest = -2;
+      preview = [];
+      render();
+    }
+    function tools() {
+      let v = aid[mode];
+      return (
+        "<div class=bar><small>" +
+        (mode === 2 ? "教材辅助 · 与 AI 搜索分开" : "提示程度") +
+        "</small>" +
+        row(
+          ...["无辅助", "单步", "全谱", "主动提示"].map((t, i) =>
+            btn(t, `level(${i})`, i === v),
+          ),
+        ) +
+        (v === 3
+          ? row(
+              btn(
+                once ? "收起提示" : "提示这一步",
+                "once=!once;render()",
+                once,
+              ),
+            )
+          : "") +
+        "</div>"
+      );
+    }
+    function guideCount() {
+      let v = aid[mode];
+      return v === 3 ? Number(once) : v;
+    }
+    function contextNote() {
+      let i =
+        line === 1 && n >= 6
+          ? 3
+          : (line === 2 || line === 3) && n >= 6
+            ? 4
+            : n < 3
+              ? 0
+              : n <= 4
+                ? 1
+                : 2;
+      return `<div class=quote><small>变化解读</small><p>${line === 4 ? "直接尖顶使白长出，白方两子站稳，可以拆得远一点。" : notes[i]}</p>${line === 4 ? "" : `<a rel="noopener noreferrer" target="_blank" href="${refs[i][1]}">回看 B 站讲解 · ${refs[i][0]} ↗</a>`}</div>`;
+    }
 
-
-
-
-
-
-
-const openings=[['中国流','Q16 D16 Q3 D4 R9','星位＋小目＋拆边',['黑先占右上星位。','白占左上星位。','黑在右下占小目，和右上星位呼应。','白落左下星位，四角都有了归属。','黑在右边三路拆边，注意它和下方小目的距离。','看黑 1、3、5：星位、小目和拆边连成右侧的中国流。还不是确定的实空。']],['四星位','Q16 D4 Q4 D16 F3 C6 K4','挂角后拆边',['黑先占右上星位。','白取左下。','黑走右下，两子同在右边。','白占左上，四角均为星位。','黑从下边挂左下角。','白 C6 向左边展开。','黑向右拆，留意右下角的接应。','黑 5 挂角，白 6 应，黑 7 拆到 K4。把第 7 手退掉，看看下边怎样连起来。']],['三连星',null,'观察三颗星位如何相互支援',[]]];const paths= openings.map(x=>x[1]?x[1].split(' ').map(pt):[]);let op=0,at=0,oh=2,solid=false,wide=false,bookHelp=true;const star=[['Q16','Q10','Q4'],['D16','D4','O17']];const full=()=>mode===3||mode===2||(mode===0&&wide);
-function showAll(){stop();n=0;aid[0]=2;msg='';render()}
-function openingPick(i){stop();op=i;at=0;solid=false;oh=2;msg='';render()}
-function seek(v){stop();at=v;msg='';render()}
-function runOpening(){if(auto){stop();render();return}if(at===paths[op].length)at=0;auto=setInterval(()=>{at++;if(at>=paths[op].length)stop();render()},900);render()}
-function opening(){let [title,,motto,tips]=openings[op],l=paths[op],b=blank(),nums={},gh=[],end=at===l.length;let header=head('十九路　/　布局研习',title==='四星位'?'四星位 · 挂角拆边':title)+row(...openings.map((o,i)=>btn(o[0],`openingPick(${i})`,i===op)));let source='';if(op===2){star.forEach((group,z)=>group.forEach(s=>{if(solid)b[pt(s)]=z+1;else gh.push([pt(s),z+1,''])}));draw(b,{},gh,-1);$('legend').textContent='十九路 · 原图无编号，只预览棋形';return header+guide('先看三个星位的配合','右上、右边和右下的三颗黑子互相呼应。白 O17 挂角后，试着把右边中间的黑子遮掉，比较一下压长的方向还有没有同样的价值。')+row(btn('虚子全形','solid=false;render()',!solid),btn('实体结果','solid=true;render()',solid))+`<div class=quote><small>观察要点</small>${motto}</div>`+source}
-l.forEach((p,i)=>{if(i<at){b[p]=i%2+1;nums[p]=i+1}else if(oh===2||oh===1&&i===at)gh.push([p,i%2+1,i+1])});draw(b,nums,gh,l[at-1]);$('legend').textContent=`十九路 · 已落 ${at} / ${l.length} 手　${gh.length?'虚线为待落棋子':''}`;return header+guide(end?'原谱终点':`${at%2?'白':'黑'}走 · 第 ${at+1} 手 `+(oh?nameOf(l[at]):''),oh||end?tips[at]:'自己试着落子。')+row(btn('全谱预演','openingPick(op);level(2)'),btn('结果图','seek(paths[op].length)'),btn(auto?'暂停':'播放','runOpening()',true))+row(btn('上一步','seek(at-1)',false,!at),btn('下一步','seek(at+1)',false,end))+tools()+(oh||end?`<div class=quote><small>布局要点</small>${motto}</div>`:'')}
-function matchCourse(){if(!bookHelp||moves.length<2||ended())return null;let options=[...paths.slice(0,2),lines[1],lines[4]];for(let [i,p] of options.entries()){if(moves.length>=p.length)continue;for(let a=0;a<8;a++){let l=p.map(t=>{let x=t%19,y=Math.floor(t/19);if(a&1)[x,y]=[y,x];if(a&2)x=18-x;if(a&4)y=18-y;return x+19*y});if(moves.every((v,k)=>v===l[k]))return {title:['中国流','四星位','小尖拆二 · 有接应','直接尖顶'][i],gh:l.slice(moves.length).map((v,k)=>[v,(moves.length+k)%2+1,moves.length+k+1])}}}return null}
-const directory=[], courses=[['定式','小尖之后直接拆二','小目低挂常用定式 超大飞 再拆二 小尖 白6 R9'],['定式','有接应，白长','小目低挂 尖顶 压 白R9 Q15 有接应'],['定式','脱先后被逼','小目低挂 误区 尖顶 R10'],['定式','先扳再拆','小目低挂 脱先 先扳后拆 R9 S16'],['定式','直接尖顶 · 立二拆三','小目低挂 R11'],['布局','星小目 · 中国流','星位 小目 拆边 中国流布局'],['布局','四星位 · 挂角拆边','挂角后拆边 K4'],['布局','三连星','乘法思维 星位 压长 大模样'],['复习','少了白 R9 怎么走？','下一手 小目低挂 扳再拆 无接应'],['复习','下方已有接应','下一手 白长 小目低挂 有接应']];
-let currentFilter='全部',limit=10,onHome=true,mem={};try{mem=JSON.parse(localStorage.getItem('qishi.directory.v1'))||{}}catch{};if(!Array.isArray(mem.favs))mem.favs=[];if(!Array.isArray(mem.recent))mem.recent=[];if(!mem.pos)mem.pos={};const remember=()=>{try{localStorage.setItem('qishi.directory.v1',JSON.stringify(mem))}catch{}};const cid=()=>mode===0?line:mode===3?5+op:mode===1?8+question:-1;
-function recordRoom(){if(onHome)return;let i=cid();if(i>=0){mem.recent=[i,...mem.recent.filter(v=>v!==i)].slice(0,8);mem.pos[i]=mode===0?n:mode===3?at:qstep;remember()}}
-function room(id,resume=false){let loc=resume?mem.pos[id]||0:0;stop();msg='';if(id<5){line=id;hint=2;wide=false;n=Math.min(lines[id].length,loc);tab(0)}else if(id<8){op=id-5;at=Math.min(paths[op].length,loc);oh=2;solid=false;tab(3)}else{question=id-8;qstep=loc;peek=false;tab(1)}}
-function visibleHome(v){onHome=v;$('home').hidden=!v;document.querySelector('main').hidden=v;$('book').hidden=v||mode!==0;document.querySelector('.crumb').hidden=false;window.scrollTo(0,0)}
-function backHome(){stop();visibleHome(true);$('where').textContent='首页与目录';document.querySelectorAll('nav button').forEach((b,i)=>b.className=i===0?'on':'');homePaint()}
-function miniature(i){let full=i>=5&&i<8,l=i===7?[]:full?paths[i-5]:lines[i===8?3:i===9?1:i],size=full?19:12,stones='';function dot(p,z){if(p<0)return;let x=p%19-19+size,y=Math.floor(p/19);stones+=`<circle cx="${x+1}" cy="${y+1}" r=".47" fill="${z?'#fffcf2':'#13271f'}" stroke="#53432e" stroke-width=".035"/>`}if(i===7)star.forEach((arr,z)=>arr.forEach(pt1=>dot(pt(pt1),z)));else l.slice(0,i>=8?7:l.length).forEach((p,j)=>dot(p,j%2));let grid='';for(let h=1;h<=size;h++)grid+=`M1 ${h}H${size} M${h} 1V${size} `;return `<svg aria-hidden="true" viewBox="0 0 ${size+1} ${size+1}"><rect width="100%" height="100%" rx=".8" fill="#e7bf82"/><path d="${grid}" stroke="#876444" stroke-width=".04"/>${stones}</svg>`}
-function homePaint(){let i=mem.recent[0]??0;if(!Number.isInteger(i)||!courses[i])i=0;const seen=mem.recent.length>0,tag=seen?'上次打开 · '+courses[i][0]:'从这里开始 · 定式';let sub=i>=8?'遮住答案，自己走一次。':i===7?'先看右边三颗星位的配合。':seen?`停在第 ${mem.pos[i]||0} 手 · 从这里接着摆`:'先看完整棋形，再试试拿掉白 R9。';$('lead').innerHTML=`<div><small>${tag}</small><h1>${courses[i][1]}</h1><p>${sub}</p><button onclick="room(${i},true)">${seen?'继续研习':'开始研习'} →</button> <button class=plain onclick="tab(2)">${moves.length?'继续对局':'和 AI 下棋'}</button></div>${miniature(i)}`;
-let suggestions=[];function add(k,why){if(k!==i&&!suggestions.some(a=>a[0]===k))suggestions.push([k,why])}if(mem.miss===0||mem.miss===1)add(mem.miss===0?3:1,'上次答题有分歧，先复摆这条线');if(i<5||i>=8){add([1,2,3,1,0,0,0,0,3,1][i],'对照相似棋形，看看接应差在哪');add(i===8||i===1?9:8,'遮掉手数，试走关键一步');add(5,'从角上转到全盘，看星与小目')}else{add(i===5?6:5,'对比两种布局的展开方向');add(i===7?6:7,'留意同一条边上的配合');add(0,'回到局部，看看拆边的距离')}add(4,'比较尖顶与小尖');$('recs').innerHTML=suggestions.slice(0,3).map(([k,s])=>`<button onclick="room(${k})">${miniature(k)}<span><i>${courses[k][0]}</i><b>${courses[k][1]}</b><small>${s}</small></span></button>`).join('');searchRoom(false)}
-const tabs4='全部 收藏 最近 定式 布局 复习'.split(' '),items4=[...courses,...directory];
-function resetSearch(){currentFilter='全部';$('key').value='';searchRoom()}
-function fav4(i){let id=i<courses.length?i:items4[i][2];mem.favs=mem.favs.includes(id)?mem.favs.filter(x=>x!==id):mem.favs.concat(id);remember();searchRoom(false)}
-function escape4(t){return t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
-function searchRoom(reset=true){if(reset)limit=10;const f=currentFilter,terms=$('key').value.trim().toLowerCase().split(/\s+/);$('filters').innerHTML=tabs4.map((t,j)=>`<button class="${t===f?'on':''}" onclick="currentFilter=tabs4[${j}];searchRoom()">${t}</button>`).join('');let rows=[];items4.forEach(([cat,t,k],i)=>{let live=i<courses.length,fav=mem.favs.includes(live?i:k);if(!(f==='全部'||f===cat||f==='图谱'&&cat.includes(f)||f==='互动'&&live||f==='收藏'&&fav||f==='最近'&&mem.recent.includes(i)))return;if(!terms.every(w=>(cat+t+(live?k:'')).toLowerCase().includes(w)))return;rows.push({i,cat,t,k,live,fav})});if(f==='最近')rows.sort((a,b)=>mem.recent.indexOf(a.i)-mem.recent.indexOf(b.i));let a=rows.filter(r=>r.live).length;$('total').textContent=`${a} 个互动入口`;$('hits').innerHTML=rows.slice(0,limit).map(({i,cat,t,k,live,fav})=>{let link=`<button class=go onclick="room(${i},true)">`;return `<div class=result>${link}<small class="${live?'live':''}">${escape4(cat)} · 互动</small>${escape4(t)}${live?'</button>':'</a>'}<button class=fav aria-label="收藏 ${escape4(t)}" aria-pressed="${fav}" onclick="fav4(${i})">${fav?'★':'☆'}</button></div>`}).join('')||'<div class=empty>没有符合条件的条目，试试重置筛选或换个关键词。</div>';$('more').innerHTML=rows.length>limit?'<button onclick="limit+=30;searchRoom(false)">显示更多 ↓</button>':''}
-function render(){hint=oh=guideCount();recordRoom();$('where').textContent=['定式研习　/　小目低挂常用定式','遮图复习','AI 对弈','布局研习　/　'+openings[op][0]][mode];try{localStorage.setItem('go:notes3',JSON.stringify({line,n,hint,moves}))}catch{}if(onHome){$('where').textContent='首页与目录';homePaint();return}document.querySelectorAll('nav button').forEach((b,i)=>b.className=[4,0,3,1,2][i]===mode?'on':'');$('panel').innerHTML=[lesson,review,ai,opening][mode]()+`<div id=note role=status>${msg}</div>`+(mode===0&&hint?contextNote():'');$('book').hidden=mode!==0||!hint}
-$('c').onclick=e=>{let r=$('c').getBoundingClientRect(),col=Math.round(((e.clientX-r.left)*1440/r.width-offset)/step),y=Math.round(((e.clientY-r.top)*1440/r.height-offset)/step);if(col<0||col>=span||y<0||y>=span)return;once=false;let p=y*19+col+ox;if(mode===2)return human(p);stop();msg='';if(mode===3){if(op===2)solid=!solid;else if(paths[op][at]===p)at++;else msg=at===paths[op].length?'原谱已经摆完，点全谱预演重来。':'和原谱不同，可以打开下一手提示。';render();return}if(!mode){let l=lines[line];if(l[n]===p)n++;else msg=n===l.length?'本段已结束，可换一条变化。':l[n]===-1?'点「下一手」模拟别处落子。':'这手不在当前示范里，可以打开幻影，或换个分支。'}else{let l=qline();if(l[7+qstep]===p){qstep+=2;peek=false;if(7+qstep>=l.length&&mem.miss===question)delete mem.miss}else if(7+qstep<l.length){mem.miss=question;msg=guideCount()&&!question&&!qstep&&p===pt('Q15')?'若白长，黑可在 R10 逼住。试试先在外侧扳。':'这手与示范不同，再试一次。'}}render()};try{let a=JSON.parse(localStorage.getItem('go:notes3'));if(a&&[0,1,2,3,4].includes(a.line)&&Number.isInteger(a.n)&&a.n>=0&&a.n<=lines[a.line].length&&[0,1,2].includes(a.hint)){line=a.line;n=a.n;hint=a.hint;for(let p of a.moves.slice(0,1000))if(!Number.isInteger(p)||p< -1||p>360||!place(p))break;}}catch{}backHome();</script></html>
+    const openings = [
+      [
+        "中国流",
+        "Q16 D16 Q3 D4 R9",
+        "星位＋小目＋拆边",
+        [
+          "黑先占右上星位。",
+          "白占左上星位。",
+          "黑在右下占小目，和右上星位呼应。",
+          "白落左下星位，四角都有了归属。",
+          "黑在右边三路拆边，注意它和下方小目的距离。",
+          "看黑 1、3、5：星位、小目和拆边连成右侧的中国流。还不是确定的实空。",
+        ],
+      ],
+      [
+        "四星位",
+        "Q16 D4 Q4 D16 F3 C6 K4",
+        "挂角后拆边",
+        [
+          "黑先占右上星位。",
+          "白取左下。",
+          "黑走右下，两子同在右边。",
+          "白占左上，四角均为星位。",
+          "黑从下边挂左下角。",
+          "白 C6 向左边展开。",
+          "黑向右拆，留意右下角的接应。",
+          "黑 5 挂角，白 6 应，黑 7 拆到 K4。把第 7 手退掉，看看下边怎样连起来。",
+        ],
+      ],
+      ["三连星", null, "观察三颗星位如何相互支援", []],
+    ];
+    const paths = openings.map((x) => (x[1] ? x[1].split(" ").map(pt) : []));
+    let op = 0,
+      at = 0,
+      oh = 2,
+      solid = false,
+      wide = false,
+      bookHelp = true;
+    const star = [
+      ["Q16", "Q10", "Q4"],
+      ["D16", "D4", "O17"],
+    ];
+    const full = () =>
+      !!sandbox || mode === 3 || mode === 2 || (mode === 0 && wide);
+    function showAll() {
+      sandbox = null;
+      stop();
+      n = 0;
+      aid[0] = 2;
+      msg = "";
+      render();
+    }
+    function openingPick(i) {
+      stop();
+      op = i;
+      at = 0;
+      solid = false;
+      oh = 2;
+      msg = "";
+      render();
+    }
+    function seek(v) {
+      stop();
+      at = v;
+      msg = "";
+      render();
+    }
+    function runOpening() {
+      if (auto) {
+        stop();
+        render();
+        return;
+      }
+      if (at === paths[op].length) at = 0;
+      auto = setInterval(() => {
+        at++;
+        if (at >= paths[op].length) stop();
+        render();
+      }, 900);
+      render();
+    }
+    function opening() {
+      let [title, , motto, tips] = openings[op],
+        l = paths[op],
+        b = blank(),
+        nums = {},
+        gh = [],
+        end = at === l.length;
+      let header =
+        head(
+          "十九路　/　布局研习",
+          title === "四星位" ? "四星位 · 挂角拆边" : title,
+        ) +
+        row(
+          ...openings.map((o, i) => btn(o[0], `openingPick(${i})`, i === op)),
+        );
+      let source = "";
+      if (op === 2) {
+        star.forEach((group, z) =>
+          group.forEach((s) => {
+            if (solid) b[pt(s)] = z + 1;
+            else gh.push([pt(s), z + 1, ""]);
+          }),
+        );
+        draw(b, {}, gh, -1);
+        $("legend").textContent = "十九路 · 原图无编号，只预览棋形";
+        return (
+          header +
+          guide(
+            "先看三个星位的配合",
+            "右上、右边和右下的三颗黑子互相呼应。白 O17 挂角后，试着把右边中间的黑子遮掉，比较一下压长的方向还有没有同样的价值。",
+          ) +
+          row(
+            btn("虚子全形", "solid=false;render()", !solid),
+            btn("实体结果", "solid=true;render()", solid),
+          ) +
+          `<div class=quote><small>观察要点</small>${motto}</div>` +
+          source
+        );
+      }
+      l.forEach((p, i) => {
+        if (i < at) {
+          b[p] = (i % 2) + 1;
+          nums[p] = i + 1;
+        } else if (oh === 2 || (oh === 1 && i === at))
+          gh.push([p, (i % 2) + 1, i + 1]);
+      });
+      draw(b, nums, gh, l[at - 1]);
+      $("legend").textContent =
+        `十九路 · 已落 ${at} / ${l.length} 手　${gh.length ? "虚线为待落棋子" : ""}`;
+      return (
+        header +
+        guide(
+          end
+            ? "原谱终点"
+            : `${at % 2 ? "白" : "黑"}走 · 第 ${at + 1} 手 ` +
+                (oh ? nameOf(l[at]) : ""),
+          oh || end ? tips[at] : "自己试着落子。",
+        ) +
+        row(
+          btn("全谱预演", "openingPick(op);level(2)"),
+          btn("结果图", "seek(paths[op].length)"),
+          btn(auto ? "暂停" : "播放", "runOpening()", true),
+        ) +
+        row(
+          btn("上一步", "seek(at-1)", false, !at),
+          btn("下一步", "seek(at+1)", false, end),
+        ) +
+        (oh || end
+          ? `<div class=quote><small>布局要点</small>${motto}</div>`
+          : "")
+      );
+    }
+    function matchCourse() {
+      if (!bookHelp || moves.length < 2 || ended()) return null;
+      let options = [...paths.slice(0, 2), lines[1], lines[4]];
+      for (let [i, p] of options.entries()) {
+        if (moves.length >= p.length) continue;
+        for (let a = 0; a < 8; a++) {
+          let l = p.map((t) => {
+            let x = t % 19,
+              y = Math.floor(t / 19);
+            if (a & 1) [x, y] = [y, x];
+            if (a & 2) x = 18 - x;
+            if (a & 4) y = 18 - y;
+            return x + 19 * y;
+          });
+          if (moves.every((v, k) => v === l[k]))
+            return {
+              title: ["中国流", "四星位", "小尖拆二 · 有接应", "直接尖顶"][i],
+              gh: l
+                .slice(moves.length)
+                .map((v, k) => [
+                  v,
+                  ((moves.length + k) % 2) + 1,
+                  moves.length + k + 1,
+                ]),
+            };
+        }
+      }
+      return null;
+    }
+    const directory = [],
+      courses = [
+        [
+          "定式",
+          "小尖之后直接拆二",
+          "小目低挂常用定式 超大飞 再拆二 小尖 白6 R9",
+        ],
+        ["定式", "有接应，白长", "小目低挂 尖顶 压 白R9 Q15 有接应"],
+        ["定式", "脱先后被逼", "小目低挂 误区 尖顶 R10"],
+        ["定式", "先扳再拆", "小目低挂 脱先 先扳后拆 R9 S16"],
+        ["定式", "直接尖顶 · 立二拆三", "小目低挂 R11"],
+        ["布局", "星小目 · 中国流", "星位 小目 拆边 中国流布局"],
+        ["布局", "四星位 · 挂角拆边", "挂角后拆边 K4"],
+        ["布局", "三连星", "乘法思维 星位 压长 大模样"],
+        ["复习", "少了白 R9 怎么走？", "下一手 小目低挂 扳再拆 无接应"],
+        ["复习", "下方已有接应", "下一手 白长 小目低挂 有接应"],
+      ];
+    let currentFilter = "全部",
+      limit = 10,
+      onHome = true,
+      mem = {};
+    try {
+      mem = JSON.parse(localStorage.getItem("qishi.directory.v1")) || {};
+    } catch {}
+    if (!Array.isArray(mem.favs)) mem.favs = [];
+    if (!Array.isArray(mem.recent)) mem.recent = [];
+    if (!mem.pos) mem.pos = {};
+    const remember = () => {
+      try {
+        localStorage.setItem("qishi.directory.v1", JSON.stringify(mem));
+      } catch {}
+    };
+    const cid = () =>
+      mode === 0 ? line : mode === 3 ? 5 + op : mode === 1 ? 8 + question : -1;
+    function recordRoom() {
+      if (onHome) return;
+      let i = cid();
+      if (i >= 0) {
+        mem.recent = [i, ...mem.recent.filter((v) => v !== i)].slice(0, 8);
+        mem.pos[i] = mode === 0 ? n : mode === 3 ? at : qstep;
+        remember();
+      }
+    }
+    function room(id, resume = false) {
+      let loc = resume ? mem.pos[id] || 0 : 0;
+      stop();
+      msg = "";
+      if (id < 5) {
+        line = id;
+        hint = 2;
+        wide = false;
+        n = Math.min(lines[id].length, loc);
+        tab(0);
+      } else if (id < 8) {
+        op = id - 5;
+        at = Math.min(paths[op].length, loc);
+        oh = 2;
+        solid = false;
+        tab(3);
+      } else {
+        begin(id - 8, 0, resume);
+        tab(1);
+      }
+    }
+    function visibleHome(v) {
+      onHome = v;
+      $("home").hidden = !v;
+      document.querySelector("main").hidden = v;
+      $("book").hidden = v || mode !== 0;
+      document.querySelector(".crumb").hidden = false;
+      window.scrollTo(0, 0);
+    }
+    function backHome() {
+      sandbox = null;
+      stop();
+      visibleHome(true);
+      $("where").textContent = "首页与目录";
+      document
+        .querySelectorAll("nav button")
+        .forEach((b, i) => (b.className = i === 0 ? "on" : ""));
+      homePaint();
+    }
+    function miniature(i) {
+      let full = i >= 5 && i < 8,
+        l =
+          i === 7
+            ? []
+            : full
+              ? paths[i - 5]
+              : lines[i === 8 ? 3 : i === 9 ? 1 : i],
+        size = full ? 19 : 12,
+        stones = "";
+      function dot(p, z) {
+        if (p < 0) return;
+        let x = (p % 19) - 19 + size,
+          y = Math.floor(p / 19);
+        stones += `<circle cx="${x + 1}" cy="${y + 1}" r=".47" fill="${z ? "#fffcf2" : "#13271f"}" stroke="#53432e" stroke-width=".035"/>`;
+      }
+      if (i === 7)
+        star.forEach((arr, z) => arr.forEach((pt1) => dot(pt(pt1), z)));
+      else l.slice(0, i >= 8 ? 7 : l.length).forEach((p, j) => dot(p, j % 2));
+      let grid = "";
+      for (let h = 1; h <= size; h++)
+        grid += `M1 ${h}H${size} M${h} 1V${size} `;
+      return `<svg aria-hidden="true" viewBox="0 0 ${size + 1} ${size + 1}"><rect width="100%" height="100%" rx=".8" fill="#e7bf82"/><path d="${grid}" stroke="#876444" stroke-width=".04"/>${stones}</svg>`;
+    }
+    function homePaint() {
+      let i = mem.recent[0] ?? 0;
+      if (!Number.isInteger(i) || !courses[i]) i = 0;
+      const seen = mem.recent.length > 0,
+        tag = seen ? "上次打开 · " + courses[i][0] : "从这里开始 · 定式";
+      let sub =
+        i >= 8
+          ? "遮住答案，自己走一次。"
+          : i === 7
+            ? "先看右边三颗星位的配合。"
+            : seen
+              ? `停在第 ${mem.pos[i] || 0} 手 · 从这里接着摆`
+              : "先看完整棋形，再试试拿掉白 R9。";
+      $("lead").innerHTML =
+        `<div><small>${tag}</small><h1>${courses[i][1]}</h1><p>${sub}</p><button onclick="room(${i},true)">${seen ? "继续研习" : "开始研习"} →</button> <button class=plain onclick="tab(2)">${moves.length ? "继续对局" : "和 AI 下棋"}</button></div>${miniature(i)}`;
+      let suggestions = [];
+      function add(k, why) {
+        if (k !== i && !suggestions.some((a) => a[0] === k))
+          suggestions.push([k, why]);
+      }
+      for (let q of [0, 1])
+        if (stat(q).due)
+          add(
+            i === 8 + q ? (q ? 1 : 3) : 8 + q,
+            "上次有误或用过提示，独立试一次",
+          );
+      if (i < 5 || i >= 8) {
+        add([1, 2, 3, 1, 0, 0, 0, 0, 3, 1][i], "对照相似棋形，看看接应差在哪");
+        add(i === 8 || i === 1 ? 9 : 8, "遮掉手数，试走关键一步");
+        add(5, "从角上转到全盘，看星与小目");
+      } else {
+        add(i === 5 ? 6 : 5, "对比两种布局的展开方向");
+        add(i === 7 ? 6 : 7, "留意同一条边上的配合");
+        add(0, "回到局部，看看拆边的距离");
+      }
+      add(4, "比较尖顶与小尖");
+      $("recs").innerHTML = suggestions
+        .slice(0, 3)
+        .map(
+          ([k, s]) =>
+            `<button onclick="room(${k})">${miniature(k)}<span><i>${courses[k][0]}</i><b>${courses[k][1]}</b><small>${s}</small></span></button>`,
+        )
+        .join("");
+      searchRoom(false);
+    }
+    const tabs4 = "全部 收藏 最近 定式 布局 复习".split(" "),
+      items4 = [...courses, ...directory];
+    function resetSearch() {
+      currentFilter = "全部";
+      $("key").value = "";
+      searchRoom();
+    }
+    function fav4(i) {
+      let id = i < courses.length ? i : items4[i][2];
+      mem.favs = mem.favs.includes(id)
+        ? mem.favs.filter((x) => x !== id)
+        : mem.favs.concat(id);
+      remember();
+      searchRoom(false);
+    }
+    function escape4(t) {
+      return t
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+    function searchRoom(reset = true) {
+      if (reset) limit = 10;
+      const f = currentFilter,
+        terms = $("key").value.trim().toLowerCase().split(/\s+/);
+      $("filters").innerHTML = tabs4
+        .map(
+          (t, j) =>
+            `<button class="${t === f ? "on" : ""}" onclick="currentFilter=tabs4[${j}];searchRoom()">${t}</button>`,
+        )
+        .join("");
+      let rows = [];
+      items4.forEach(([cat, t, k], i) => {
+        let live = i < courses.length,
+          fav = mem.favs.includes(live ? i : k);
+        if (
+          !(
+            f === "全部" ||
+            f === cat ||
+            (f === "图谱" && cat.includes(f)) ||
+            (f === "互动" && live) ||
+            (f === "收藏" && fav) ||
+            (f === "最近" && mem.recent.includes(i))
+          )
+        )
+          return;
+        if (
+          !terms.every((w) =>
+            (cat + t + (live ? k : "")).toLowerCase().includes(w),
+          )
+        )
+          return;
+        rows.push({ i, cat, t, k, live, fav });
+      });
+      if (f === "最近")
+        rows.sort((a, b) => mem.recent.indexOf(a.i) - mem.recent.indexOf(b.i));
+      let a = rows.filter((r) => r.live).length;
+      $("total").textContent = `${a} 个互动入口`;
+      $("hits").innerHTML =
+        rows
+          .slice(0, limit)
+          .map(({ i, cat, t, k, live, fav }) => {
+            let link = `<button class=go onclick="room(${i},true)">`;
+            return `<div class=result>${link}<small class="${live ? "live" : ""}">${escape4(cat)} · 互动</small>${escape4(t)}${live ? "</button>" : "</a>"}<button class=fav aria-label="收藏 ${escape4(t)}" aria-pressed="${fav}" onclick="fav4(${i})">${fav ? "★" : "☆"}</button></div>`;
+          })
+          .join("") ||
+        "<div class=empty>没有符合条件的条目，试试重置筛选或换个关键词。</div>";
+      $("more").innerHTML =
+        rows.length > limit
+          ? '<button onclick="limit+=30;searchRoom(false)">显示更多 ↓</button>'
+          : "";
+    }
+    function render() {
+      pending = -1;
+      hint = oh = guideCount();
+      recordRoom();
+      $("where").textContent = [
+        "定式研习　/　小目低挂常用定式",
+        "遮图复习",
+        "AI 对弈",
+        "布局研习　/　" + openings[op][0],
+      ][mode];
+      try {
+        localStorage.setItem(
+          "go:notes3",
+          JSON.stringify({ line, n, hint, moves }),
+        );
+      } catch {}
+      if (onHome) {
+        $("where").textContent = "首页与目录";
+        homePaint();
+        return;
+      }
+      document
+        .querySelectorAll("nav button")
+        .forEach(
+          (b, i) => (b.className = [4, 0, 3, 1, 2][i] === mode ? "on" : ""),
+        );
+      $("panel").innerHTML =
+        [lesson, review, ai, opening][mode]() +
+        `<div id=note role=status>${msg}</div>` +
+        (mode === 0 && hint && !sandbox ? contextNote() : "");
+      $("book").hidden = !!sandbox || mode !== 0 || !hint;
+      mobileTools();
+    }
+    // A course tree is derived from recorded lines. -1 in these lines is an unspecified tenuki, never a pass in an AI game.
+    const tree = { children: new Map(), ids: [] };
+    for (const [id, path] of lines.entries()) {
+      let node = tree;
+      node.ids.push(id);
+      for (const p of path) {
+        if (!node.children.has(p))
+          node.children.set(p, { children: new Map(), ids: [] });
+        node = node.children.get(p);
+        node.ids.push(id);
+      }
+    }
+    function nodeAt(k) {
+      return lines[line].slice(0, k).reduce((a, p) => a.children.get(p), tree);
+    }
+    function previousFork() {
+      for (let j = n - 1; j >= 0; j--)
+        if (nodeAt(j).children.size > 1) return j;
+      return 0;
+    }
+    let sandbox = null,
+      orient = 0,
+      confirmTap = false,
+      pending = -1;
+    function prefix(a, b) {
+      let k = 0;
+      while (k < a.length && a[k] === b[k]) k++;
+      return k;
+    }
+    function route(i) {
+      stop();
+      sandbox = null;
+      msg = "";
+      n = i === line ? 0 : Math.min(n, prefix(lines[line], lines[i]));
+      line = i;
+      render();
+    }
+    function branch(i) {
+      stop();
+      sandbox = null;
+      line = i;
+      msg = "";
+      render();
+    }
+    function forkOptions() {
+      let node = nodeAt(n),
+        choices = [];
+      for (let [p, target] of node.children) {
+        let id = target.ids.includes(line) ? line : target.ids[0];
+        let t = p === -1 ? "脱先" : nameOf(p);
+        if (n === 7) t = p === pt("S16") ? "扳 S16" : "长 Q15";
+        if (n === 5 && p !== -1) t = "再拆 R9";
+        if (n === 2) t = p === pt("P16") ? "小尖 P16" : "尖顶 R16";
+        choices.push(btn(t, `branch(${id})`, id === line));
+      }
+      if (!hint) return "";
+      if (line === 0 && n === 6)
+        return row(btn("接着看尖顶", "branch(1);jump(7)", true));
+      if (choices.length < 2) return "";
+      const compare =
+        n === 7
+          ? `<details><summary>并排看结果</summary><div class="pair">${[2, 3].map((i) => `<button onclick="branch(${i})">${miniature(i)}${i === 2 ? "长 · 黑从下方逼住" : "扳 · 再拆回右边"}</button>`).join("")}</div></details>`
+          : "";
+      return `<div class=fork><small>第 ${n + 1} 手 · 选择预演，不落子</small>${row(...choices)}${compare}</div>`;
+    }
+    function onLesson(p) {
+      if (sandbox) {
+        let b = trial(p, 1 + ((n + sandbox.moves.length) % 2), sandbox.boards);
+        if (!b) {
+          msg = "不能在此落子：占点、禁入或已知局面重复。";
+          return;
+        }
+        sandbox.moves.push(p);
+        sandbox.boards.push(b);
+        return;
+      }
+      let target = nodeAt(n).children.get(p);
+      if (!target) {
+        if (lines[line].slice(0, n).includes(p)) {
+          msg = "这里已有棋子。";
+          return;
+        }
+        startLab(false);
+        onLesson(p);
+        return;
+      }
+      if (!target.ids.includes(line) || n >= lines[line].length)
+        line = target.ids[0];
+      n++;
+      if (n === 8 && (line === 2 || line === 3)) {
+        n++;
+        msg =
+          line === 2
+            ? "黑 9 在 R10 逼住。退回白 8，试试先扳。"
+            : "黑 9 应在 S17。白现在怎样安定右边？";
+      }
+    }
+    function startLab(paint = true) {
+      stop();
+      let b = blank(),
+        history = [b];
+      lines[line].slice(0, n).forEach((p, i) => {
+        if (p < 0) return;
+        b = b.slice();
+        b[p] = 1 + (i % 2);
+        history.push(b);
+      });
+      sandbox = { moves: [], boards: history };
+      msg = "";
+      if (paint) render();
+    }
+    function exitLab() {
+      sandbox = null;
+      msg = "";
+      stop();
+      render();
+    }
+    function labBack() {
+      if (sandbox.moves.length) {
+        sandbox.moves.pop();
+        sandbox.boards.pop();
+      }
+      msg = "";
+      render();
+    }
+    function lab() {
+      let a = sandbox.moves;
+      draw(sandbox.boards.at(-1), {}, [], a.at(-1));
+      $("legend").textContent = "试摆副本 · 教材第 " + n + " 手未改动";
+      return (
+        head("自由研究 · 十九路", "试试另一种走法") +
+        guide(
+          (n + a.length) % 2 ? "白走" : "黑走",
+          "这里只摆出已知棋子，不代表完整实战。可自由落子、提子，按已知历史检查重复。",
+        ) +
+        row(
+          btn("退一手", "labBack()", false, !a.length),
+          btn("回教材", "exitLab()", true),
+        )
+      );
+    }
+    // Each review item owns its attempt, including hint and retry history across reloads.
+    mem.practice ??= {};
+    const itemKey = (q) => (q ? "r9-present" : "r9-absent");
+    function stat(q = question) {
+      return (mem.practice[itemKey(q)] ??= {
+        errors: 0,
+        solo: 0,
+        helped: 0,
+        retries: 0,
+      });
+    }
+    if (mem.miss === 0 || mem.miss === 1) {
+      stat(mem.miss).due = true;
+      delete mem.miss;
+      remember();
+    }
+    function begin(q, rotation = 0, resume = false) {
+      stop();
+      question = q;
+      msg = "";
+      let s = stat();
+      if (!resume || !s.attempt || s.attempt.done)
+        s.attempt = {
+          step: 0,
+          orientation: rotation,
+          wrong: false,
+          help: false,
+          done: false,
+        };
+      orient = s.attempt.orientation;
+      qstep = s.attempt.step;
+      aid[1] = 0;
+      peek = false;
+    }
+    function quiz(i, r = 0) {
+      begin(i, r);
+      render();
+    }
+    function follow() {
+      begin(line === 1 || line === 0 ? 1 : 0);
+      tab(1);
+    }
+    function qline() {
+      return lines[question ? 1 : 3];
+    }
+    function answer(p) {
+      let s = stat(),
+        a = s.attempt,
+        l = qline(),
+        k = 7 + qstep;
+      if (a.done) return;
+      if (l.slice(0, k).includes(p)) {
+        msg = "这里已有棋子。";
+        return;
+      }
+      if (l[k] !== p) {
+        a.wrong = true;
+        s.errors++;
+        s.due = true;
+        msg = "和示范不同，留意边上有没有接应。";
+        return;
+      }
+      qstep += 2;
+      a.step = qstep;
+      if (7 + qstep >= l.length) {
+        a.done = true;
+        let result = a.help ? "helped" : a.wrong ? "retries" : "solo";
+        s[result]++;
+        s.due = result !== "solo";
+        a.label = {
+          helped: "借助提示",
+          retries: "重试后完成",
+          solo: "独立完成",
+        }[result];
+      }
+    }
+    function review() {
+      let s = stat(),
+        a = s.attempt,
+        l = qline(),
+        b = blank();
+      if (guideCount() && !a.done) {
+        a.help = true;
+        remember();
+      }
+      l.slice(0, 7 + qstep).forEach((p, i) => {
+        if (p >= 0) b[p] = (i % 2) + 1;
+      });
+      draw(
+        b,
+        {},
+        l
+          .slice(
+            7 + qstep,
+            7 + qstep + (guideCount() === 2 ? 10 : guideCount()),
+          )
+          .map((v, j) => [v, 2 - (j % 2), j + 1]),
+        l[6 + qstep],
+      );
+      $("legend").textContent = a.done ? a.label : "白先 · 点击交叉点作答";
+      return (
+        head("遮图练习 · " + (question + 1) + " / 2", "黑尖顶，白怎么应？") +
+        guide(
+          a.done ? a.label : qstep ? "黑已应，白再走一手" : "轮白走",
+          a.done
+            ? question
+              ? "边上已有接应，可以长出。"
+              : "先扳再拆，留住拆边的空间。"
+            : guideCount()
+              ? "虚线表示本课示范。"
+              : "请在棋盘上落子。",
+        ) +
+        row(
+          btn("重来", "quiz(question,orient)"),
+          btn("旋转重练", "quiz(question,(orient+1)%4)"),
+          btn("换条件", "quiz(1-question,orient)"),
+        ) +
+        `<small>本题 · 独立 ${s.solo}　提示 ${s.helped}　重试 ${s.retries}${s.due ? "　待独立重练" : ""}</small>` +
+        row(btn("回看讲解", "line=question?1:3;n=7;aid[0]=2;tab(0)"))
+      );
+    }
+    function rotatePoint(p, k) {
+      if (p < 0) return p;
+      let x = p % 19,
+        y = Math.floor(p / 19);
+      for (let j = 0; j < k; j++) [x, y] = [18 - y, x];
+      return y * 19 + x;
+    }
+    function turn() {
+      return mode === 1 ? orient : 0;
+    }
+    function mobileTools() {
+      let quick = "";
+      if (sandbox)
+        quick = row(
+          btn("退一手", "labBack()", false, !sandbox.moves.length),
+          btn("回教材", "exitLab()", true),
+        );
+      else if (mode === 0)
+        quick = row(
+          btn("上一步", "jump(n-1)", false, !n),
+          btn("分歧", `jump(${previousFork()})`, false, n < 3),
+          btn("下一手", "jump(n+1)", false, n === lines[line].length),
+        );
+      else if (mode === 3 && op !== 2)
+        quick = row(
+          btn("上一步", "seek(at-1)", false, !at),
+          btn("下一步", "seek(at+1)", false, at === paths[op].length),
+        );
+      else if (mode === 2 || mode === 1)
+        quick = row(
+          btn(
+            confirmTap ? "关闭确认" : "二次确认",
+            "confirmTap=!confirmTap;render()",
+            confirmTap,
+          ),
+        );
+      $("fast").innerHTML = quick;
+      $("assist").innerHTML =
+        sandbox ||
+        (mode === 3 && op === 2) ||
+        (mode === 1 && stat().attempt.done)
+          ? ""
+          : tools();
+    }
+    function tap(p) {
+      if (confirmTap && [1, 2].includes(mode) && pending !== p) {
+        if (mode === 2 && (busy || moves.length % 2 || ended())) return;
+        render();
+        pending = p;
+        let [x, y] = xy(p);
+        g.beginPath();
+        g.arc(x, y, step * 0.42, 0, Math.PI * 2);
+        g.strokeStyle = "#c13e27";
+        g.lineWidth = step * 0.1;
+        g.stroke();
+        $("legend").textContent =
+          nameOf(rotatePoint(p, turn())) + " · 再点同一点确认，点别处更换";
+        return;
+      }
+      once = false;
+      if (mode === 2) return human(p);
+      stop();
+      msg = "";
+      if (mode === 3) {
+        if (op === 2) solid = !solid;
+        else if (paths[op][at] === p) at++;
+        else msg = "与当前布局不同。";
+      } else if (!mode) onLesson(p);
+      else answer(p);
+      render();
+    }
+    $("c").onclick = (e) => {
+      let r = $("c").getBoundingClientRect(),
+        col = Math.round(
+          (((e.clientX - r.left) * 1440) / r.width - offset) / step,
+        ),
+        y = Math.round(
+          (((e.clientY - r.top) * 1440) / r.height - offset) / step,
+        );
+      if (col < 0 || col >= span || y < 0 || y >= span) return;
+      tap(rotatePoint((y + oy) * 19 + col + ox, (4 - turn()) % 4));
+    };
+    let oy = 0;
+    try {
+      let a = JSON.parse(localStorage.getItem("go:notes3"));
+      if (
+        a &&
+        [0, 1, 2, 3, 4].includes(a.line) &&
+        Number.isInteger(a.n) &&
+        a.n >= 0 &&
+        a.n <= lines[a.line].length &&
+        [0, 1, 2].includes(a.hint)
+      ) {
+        line = a.line;
+        n = a.n;
+        hint = a.hint;
+        for (let p of a.moves.slice(0, 1000))
+          if (!Number.isInteger(p) || p < -1 || p > 360 || !place(p)) break;
+      }
+    } catch {}
+    backHome();
+  </script>
+</html>
