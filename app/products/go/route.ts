@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { canViewGo } from "../go-access";
 const hashes = [
-  "5a28325045fd5a54a0531ac02c9cd10dca724e06e3dffafec8e93b58efa35677",
+  "1c7d92f8e0aae91f3aa5dfd6486642e04c44c7a57a8e23b8118faeb60dd667f8",
   "7fde54525fb39a3d2580bcfea80a54490d4e77369f93c103c86266f170445e02",
   "26a2d557e52066442ca16c95682af962b69547ce6ee044785787e909f5ca8569",
   "147a467b52164ae57c643247e15b0030ebeede8783fea8c9822a193826066817",

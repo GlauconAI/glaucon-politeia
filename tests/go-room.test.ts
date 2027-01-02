@@ -78,6 +78,37 @@ it("previews only the matching continuation during sparring", () => {
     ),
   ).toEqual([["S16", "S17", "R9"], null]);
 });
+it("sorts loss from the mover perspective, ignoring seed positions", () => {
+  expect(
+    exercise(
+      `const r={start:2,cursor:6,data:[null,null,{lead:1},{lead:-1},{lead:3},{lead:4}]};const both=ranked(r);r.onlyMine=true;[both,ranked(r).map(t=>t.i)]`,
+    ),
+  ).toEqual([
+    [
+      { i: 3, loss: 4 },
+      { i: 2, loss: 2 },
+      { i: 4, loss: -1 },
+    ],
+    [2, 4],
+  ]);
+});
+it("keeps saved attempts isolated and discards stale reviews", () => {
+  expect(
+    exercise(
+      `place(pt('D4'));report={list:[{board:boards[0],side:0,best:pt('Q4'),actual:pt('D4')}],k:0,attempt:null};attemptMove(pt('Q4'));const reviewedPoint=report.attempt;closeReport();reply({id:job-1});[nameOf(reviewedPoint),moves.map(nameOf),report]`,
+    ),
+  ).toEqual(["Q4", ["D4"], null]);
+});
+it("ships the analysis protocol without changing model inputs", () => {
+  const raw = Array.from({ length: 6 }, (_, i) =>
+    readFileSync(`go-assets/engine-${i}.dat`, "utf8"),
+  ).join("");
+  const worker = Buffer.from(JSON.parse(raw).bot, "base64").toString();
+  expect(worker).toContain('ownershipMode:n.review?"root":"none"');
+  expect(worker).toContain(
+    "win:s.rootWinRate,lead:s.rootScoreLead,area:s.ownership",
+  );
+});
 it("pins both sides of the cache contract to the shipped model bytes", () => {
   const route = readFileSync("app/products/go/route.ts", "utf8");
   for (let i = 0; i < 6; i++) {
