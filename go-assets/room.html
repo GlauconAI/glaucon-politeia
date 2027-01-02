@@ -1320,7 +1320,7 @@ SOFTWARE.</pre
   </footer>
   <script>
     const engineHashes = [
-      "5a28325045fd5a54a0531ac02c9cd10dca724e06e3dffafec8e93b58efa35677",
+      "1c7d92f8e0aae91f3aa5dfd6486642e04c44c7a57a8e23b8118faeb60dd667f8",
       "7fde54525fb39a3d2580bcfea80a54490d4e77369f93c103c86266f170445e02",
       "26a2d557e52066442ca16c95682af962b69547ce6ee044785787e909f5ca8569",
       "147a467b52164ae57c643247e15b0030ebeede8783fea8c9822a193826066817",
@@ -1768,6 +1768,7 @@ SOFTWARE.</pre
     }
     function reply(o) {
       if (o.id !== job) return;
+      if (busy === "复盘") return receiveEval(o);
       let h = busy === "提示";
       busy = "";
       if (o.error) {
@@ -1829,7 +1830,303 @@ SOFTWARE.</pre
       boards.length = len + 1;
       render();
     }
+    // Review uses immutable game snapshots. Scores, ownership and win rates are Black-relative.
+    let report = null;
+    const cardKey = "qishi.review.v1";
+    function swing(a, b, i) {
+      return (i % 2 ? -1 : 1) * (a.lead - b.lead);
+    }
+    function cards() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(cardKey));
+        return arr
+          .filter(
+            (c) =>
+              Array.isArray(c.board) &&
+              c.board.length === 361 &&
+              c.board.every((z) => [0, 1, 2].includes(z)) &&
+              [0, 1].includes(c.side) &&
+              [c.best, c.actual].every(
+                (p) => Number.isInteger(p) && p >= -1 && p < 361,
+              ),
+          )
+          .slice(0, 40);
+      } catch {
+        return [];
+      }
+    }
+    function closeReport() {
+      if (!report) return;
+      if (busy) cancelSearch();
+      report = null;
+      msg = "";
+    }
+    function analyzeGame() {
+      if (busy || moves.length <= floorPly() || drill?.setup) return;
+      msg = "";
+      const start = floorPly();
+      report = {
+        start,
+        data: [],
+        cursor: start,
+        view: 0,
+        onlyMine: true,
+        paused: false,
+      };
+      nextEval();
+    }
+    function nextEval() {
+      const r = report;
+      if (!r || r.paused || busy || r.cursor > moves.length) return;
+      const i = r.cursor;
+      busy = "复盘";
+      render();
+      send({
+        id: ++job,
+        review: true,
+        moves: moves.slice(0, i),
+        boards: boards.slice(Math.max(0, i - 2), i + 1),
+        visits: 24,
+      });
+    }
+    function ranked(r) {
+      const result = [];
+      for (let i = r.start; i < r.cursor - 1; i++)
+        if (!r.onlyMine || i % 2 === who())
+          result.push({ i, loss: swing(r.data[i], r.data[i + 1], i) });
+      return result.sort((a, b) => b.loss - a.loss);
+    }
+    function receiveEval(o) {
+      const r = report;
+      busy = "";
+      if (!r) return;
+      const a = o.analysis;
+      if (
+        o.error ||
+        !Number.isFinite(a?.win) ||
+        !Number.isFinite(a.lead) ||
+        a.area?.length !== 361
+      ) {
+        worker?.terminate();
+        worker = null;
+        loading = null;
+        r.paused = true;
+        r.failed = true;
+        render();
+        return;
+      }
+      const i = r.cursor,
+        h = boards.slice(0, i + 1),
+        pv = [];
+      for (const move of o.moves) {
+        const p =
+          move.x < 0 || move.y < 0 || move.y >= 19 ? -1 : 19 * move.y + move.x;
+        const b = trial(p, 1 + (i % 2), h);
+        if (!b) continue;
+        pv.push(p);
+        h.push(b);
+        for (const v of move.pv.slice(1, 5)) {
+          if (!/^[A-HJ-T](1[0-9]|[1-9])$/.test(v) || p < 0) break;
+          const t = pt(v),
+            next = trial(t, 1 + ((i + pv.length) % 2), h);
+          if (!next || pv.includes(t) || boards[i][t]) break;
+          pv.push(t);
+          h.push(next);
+        }
+        break;
+      }
+      r.data[i] = { ...a, pv, visits: o.visits };
+      r.cursor++;
+      if (r.i == null && i > r.start) r.i = r.start;
+      if (r.cursor > moves.length) {
+        if (!r.chosen) r.i = ranked(r)[0]?.i ?? r.start;
+        render();
+      } else nextEval();
+    }
+    function pauseReport() {
+      const r = report;
+      if (busy) {
+        cancelSearch();
+        r.paused = true;
+        render();
+      } else {
+        r.failed = r.paused = false;
+        nextEval();
+      }
+    }
+    function selectPly(i, view = 0) {
+      Object.assign(report, { i, view, chosen: true, notice: "" });
+      render();
+    }
+    function saveCard() {
+      const r = report,
+        i = r.i,
+        c = {
+          board: boards[i],
+          side: i % 2,
+          best: r.data[i].pv[0],
+          actual: moves[i],
+        };
+      const rest = cards().filter(
+        (x) => x.side !== c.side || x.board.join("") !== c.board.join(""),
+      );
+      try {
+        localStorage.setItem(
+          cardKey,
+          JSON.stringify([c, ...rest].slice(0, 40)),
+        );
+        r.notice = "已收入错题本 · 本浏览器最近 40 题";
+      } catch {
+        r.notice = "保存失败，请检查浏览器存储";
+      }
+      render();
+    }
+    function recall(k = 0) {
+      const list = cards();
+      if (!list.length || busy) return;
+      report = { list, k, attempt: null };
+      msg = "";
+      render();
+    }
+    function attemptMove(p) {
+      const r = report;
+      if (!r.list || r.attempt !== null) return;
+      const c = r.list[r.k];
+      if (!trial(p, c.side + 1, [c.board])) {
+        msg = "此处不能落子";
+        render();
+        return;
+      }
+      r.attempt = p;
+      msg = "";
+      render();
+    }
+    function recallPanel(r) {
+      const c = r.list[r.k],
+        show = r.attempt !== null;
+      draw(c.board, {}, show && c.best >= 0 ? [[c.best, c.side + 1, 1]] : []);
+      $("legend").textContent = "错题本 · 静态局面 · 不判断历史劫禁";
+      return (
+        head(
+          "错题本　/　" + (r.k + 1) + " · " + r.list.length,
+          ink(c.side) + "棋怎么下？",
+        ) +
+        (show
+          ? guide(
+              r.attempt === c.best ? "与参考一致" : "与参考不同，不代表错棋",
+              `这次 ${nameOf(r.attempt)}　实战 ${nameOf(c.actual)}　AI ${nameOf(c.best)}`,
+            )
+          : guide("遮住答案，在棋盘上落子", "只试一手，不改变当前对局。")) +
+        row(
+          show
+            ? btn("再试一次", "recall(report.k)")
+            : btn("停一手", "attemptMove(-1)"),
+          btn(
+            "下一题",
+            "recall((report.k+1)%report.list.length)",
+            true,
+            r.list.length < 2,
+          ),
+          btn("返回对局", "closeReport();render()"),
+        )
+      );
+    }
+    function territory(a) {
+      a.forEach((s, p) => {
+        if (Math.abs(s) < 0.15 || !Number.isFinite(s)) return;
+        const [x, y] = xy(p),
+          w = step * 0.6 * Math.sqrt(Math.abs(s));
+        g.fillStyle = s > 0 ? "rgba(15,26,33,.74)" : "rgba(255,255,255,.92)";
+        g.fillRect(x - w / 2, y - w / 2, w, w);
+      });
+    }
+    function metric(a) {
+      return `黑 ${(100 * a.win).toFixed(1)}% · 白 ${(100 * (1 - a.win)).toFixed(1)}%　${a.lead >= 0 ? "黑" : "白"}优 ${Math.abs(a.lead).toFixed(1)} 目`;
+    }
+    function reportPanel() {
+      const r = report;
+      if (r.list) return recallPanel(r);
+      const i = r.i,
+        done = r.cursor > moves.length;
+      const bar =
+        head("B10　/　浏览器本地 · 中国规则贴 7.5", "AI 复盘") +
+        row(
+          btn("返回对局", "closeReport();render()"),
+          done
+            ? ""
+            : btn(r.failed ? "重试" : busy ? "暂停" : "继续", "pauseReport()"),
+        ) +
+        `<small>${r.failed ? "引擎未返回完整分析，请重试。" : done ? "分析完成" : busy ? "计算中" : "已暂停"} · ${r.cursor - r.start} / ${moves.length - r.start + 1} 个局面${drill ? " · 仅分析陪练续下部分" : ""}</small>`;
+      if (i == null) {
+        draw(boards[r.start], {}, []);
+        $("legend").textContent = "分析起始局面";
+        return bar;
+      }
+      const a = r.data[i],
+        b = r.data[i + 1],
+        loss = swing(a, b, i),
+        best = a.pv[0],
+        idx = r.view === 1 ? i : i + 1;
+      draw(
+        boards[idx],
+        {},
+        r.view === 1
+          ? a.pv.flatMap((p, k) =>
+              p < 0 ? [] : [[p, 1 + ((i + k) % 2), k + 1]],
+            )
+          : [],
+        moves[idx - 1],
+      );
+      if (r.view === 2) territory(b.area);
+      $("legend").textContent = [
+        "实战落子后 · 红圈标最新一手",
+        "落子前 · 虚子为 AI 搜索变化",
+        "落子后 · 黑白方块越大，归属倾向越强",
+      ][r.view];
+      const picks = ranked(r)
+        .filter((t) => t.loss >= 0.5)
+        .slice(0, 5);
+      return (
+        bar +
+        guide(
+          `第 ${i + 1} 手 · ${ink(i % 2)} ${nameOf(moves[i])}　${Math.abs(loss) < 0.5 ? "估值相近（差不到半目）" : (loss > 0 ? "估值回落 " : "估值改善 ") + Math.abs(loss).toFixed(1) + " 目"}`,
+          `前　${metric(a)}<br>后　${metric(b)}`,
+        ) +
+        row(
+          ...["实战", "AI 变化", "地盘"].map((t, k) =>
+            btn(t, `selectPly(${i},${k})`, r.view === k),
+          ),
+        ) +
+        `<p class=hot>AI 参考　${a.pv.map(nameOf).join(" → ") || "暂无合法候选"}</p>` +
+        row(
+          btn("上一手", `selectPly(${i - 1})`, false, i <= r.start),
+          btn("下一手", `selectPly(${i + 1})`, false, i >= r.cursor - 2),
+          btn("收藏重练", "saveCard()", false, best == null),
+        ) +
+        `<small>${r.notice || "前后估值变化不等于精确损失。地盘为模型预测，不是终局数子。"}</small>` +
+        row(
+          btn(
+            r.onlyMine ? "只看我方 · 切到双方" : "双方 · 切到我方",
+            "report.onlyMine=!report.onlyMine;render()",
+          ),
+        ) +
+        `<b>目差回落最多的手 · 至少半目</b>` +
+        (picks.length
+          ? row(
+              ...picks.map((t) =>
+                btn(
+                  `${ink(t.i % 2)} ${t.i + 1} · −${t.loss.toFixed(1)}`,
+                  `selectPly(${t.i})`,
+                  i === t.i,
+                ),
+              ),
+            )
+          : "<p>已分析范围暂无明显回落</p>") +
+        `<small>每局面目标 24 次访问 · 当前 ${a.visits} / ${b.visits} 次。浅搜仅供比较。</small>`
+      );
+    }
     function ai() {
+      if (report) return reportPanel();
       if (drill?.setup) return drillSetup();
       let mt = suggest === -2 && guideCount() ? matchCourse() : null;
       if (mt && guideCount() === 1) mt.gh = mt.gh.slice(0, 1);
@@ -1849,6 +2146,20 @@ SOFTWARE.</pre
         (drill
           ? head("专题陪练 · 教学模拟", drillTitle(drill))
           : head("KATAGO　/　B10 · 本机推理", "与 AI 对弈")) +
+        row(
+          btn(
+            "AI 复盘",
+            "analyzeGame()",
+            false,
+            !!busy || moves.length <= floorPly(),
+          ),
+          btn(
+            `错题本 · ${cards().length}`,
+            "recall()",
+            false,
+            !!busy || !cards().length,
+          ),
+        ) +
         (!drill && savedDrill
           ? row(btn("继续上次陪练", "resumeDrill()", false, !!busy))
           : "") +
@@ -2750,7 +3061,7 @@ SOFTWARE.</pre
       return mode === 1 ? orient : 0;
     }
     function mobileTools() {
-      if (drill?.setup) {
+      if (report || drill?.setup) {
         $("assist").innerHTML = $("fast").innerHTML = "";
         return;
       }
@@ -2789,9 +3100,10 @@ SOFTWARE.</pre
           : tools();
     }
     function tap(p) {
+      if (report && (!report.list || report.attempt !== null)) return;
       if (drill?.setup) return setAway(p);
       if (confirmTap && [1, 2].includes(mode) && pending !== p) {
-        if (mode === 2 && (busy || botTurn() || ended())) return;
+        if (!report && mode === 2 && (busy || botTurn() || ended())) return;
         render();
         pending = p;
         let [x, y] = xy(p);
@@ -2805,6 +3117,7 @@ SOFTWARE.</pre
         return;
       }
       once = false;
+      if (report) return attemptMove(p);
       if (mode === 2) return human(p);
       stop();
       msg = "";
@@ -2923,6 +3236,7 @@ SOFTWARE.</pre
       } catch {}
     }
     function leaveDrill() {
+      closeReport();
       if (!drill) return;
       saveDrill();
       cancelSearch();
