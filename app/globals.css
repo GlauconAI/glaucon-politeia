@@ -4394,6 +4394,11 @@ body {
   align-self: flex-start;
 }
 
+.product-panel-go { color: inherit; text-decoration: none; background: linear-gradient(145deg,#51896025,transparent),var(--panel-soft); }
+.product-panel-go:is(:hover,:focus-visible) { border-color: #47966f; }
+.product-panel-go svg { width: min(100%,180px); margin: auto; }
+.product-panel-go .button-primary { align-self:flex-start; }
+@media (min-width: 761px) { .product-rail .product-panel-go {grid-template-columns:minmax(0,1fr) minmax(125px,36%);} }
 .product-panel-podcast {
   grid-column: 1 / -1;
 }

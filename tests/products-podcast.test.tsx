@@ -73,6 +73,7 @@ describe("products showcase", () => {
     expect(within(wenyaPanel).getByText("First-stage concept validation")).toBeInTheDocument();
     expect(within(wenyaPanel).getByText("Picture book series")).toBeInTheDocument();
 
+    expect(within(showcase).getByRole("link", { name: /进入棋室/ })).toHaveAttribute("href", "/products/go");
     const podcastPanel = within(showcase).getByRole("article", {
       name: "Agora Intelligence Podcast",
     });

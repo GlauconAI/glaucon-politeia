@@ -53,7 +53,7 @@ function formatPublishedDate(value: string | null) {
   });
 }
 
-export function ProductShowcase({ podcast, showCasting = false }: { podcast: PodcastShow | null; showCasting?: boolean }) {
+export function ProductShowcase({ podcast, showCasting = false, showGo = false }: { podcast: PodcastShow | null; showCasting?: boolean; showGo?: boolean }) {
   // Full navigation: the standalone HTML route is not a React page.
   const documentUrl = "/products/casting/index.html";
   const show = podcast ?? fallbackPodcast;
@@ -134,6 +134,29 @@ export function ProductShowcase({ podcast, showCasting = false }: { podcast: Pod
           </div>
         </article>
 
+        {showGo && (
+          <a href="/products/go" className="product-panel product-panel-go" aria-label="进入棋室 · 小目低挂">
+            <div className="product-panel-copy">
+              <div className="product-panel-kicker"><span>Amou</span><span>互动围棋</span></div>
+              <p className="eyebrow">Go Studio</p>
+              <h2>棋室</h2>
+              <p className="product-tagline">从一手棋，看懂一种选择</p>
+              <p>小目低挂，白棋该长还是扳？跟着幻影棋子试一遍，再藏起提示，和 AI 下盘棋。</p>
+              <span className="button-primary">进入棋室 →</span>
+            </div>
+            <div className="product-visual" aria-hidden="true">
+              <svg viewBox="0 0 200 220">
+                <rect width="200" height="220" rx="12" fill="#ebc38c" />
+                {Array.from({ length: 8 },(_,i)=> <path key={i} stroke="#866138" strokeWidth="0.9" d={`M0 ${25+25*i}H175 M${175-i*25} 25V220`} />)}
+                <circle cx="100" cy="100" r="3" fill="#533820" />
+                <circle cx="125" cy="75" r="12" fill="#182822" />
+                <circle cx="150" cy="125" r="12" fill="#fffef6" />
+                <circle cx="100" cy="100" r="12" fill="#182822" />
+                <circle cx="150" cy="200" r="12" stroke="#205645" strokeDasharray="3 2" fill="#ffffff88" />
+              </svg>
+            </div>
+          </a>
+        )}
         <article className="product-panel product-panel-podcast" aria-label="Agora Intelligence Podcast">
           <div className="product-panel-copy">
             <div className="product-panel-kicker">
